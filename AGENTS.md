@@ -3,7 +3,7 @@
 This is a hackathon project; the goal is to **win**. Read this before changing anything.
 
 ## Hard constraints
-- **Local only. Never push to GitHub.**
+- **Only the `code-relay-5` branch may be pushed** (the public Code Relay 5.0 repo; Render deploys from it). Never push any other branch, and only push when the user asks.
 - **White-label: never name the sponsoring bank or university** anywhere (code, UI,
   README, comments, commits). Use "the bank" / "a public-sector bank" / "Data Fiduciary".
 

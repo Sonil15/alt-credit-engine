@@ -136,10 +136,43 @@ def _normalise_lang(lang: str | None) -> str:
     return lang if lang in SUPPORTED_LANGUAGES else "en"
 
 
+# Integrity-gate reasons (convergence.score_engine) carry run-specific details, so
+# they are matched on their fixed English prefix. Value: (prefix, {lang: text},
+# keep_tail) - keep_tail appends the variable remainder (e.g. the missing-source
+# list) after the translated text; otherwise the whole reason is replaced.
+_GATE_REASON_I18N: tuple[tuple[str, dict[str, str], bool], ...] = (
+    ("Model panel disagreement:", {
+        "hi": "मॉडल पैनल असहमति: मुख्य मॉडल (EBM) और चुनौती मॉडल सहमत नहीं हुए, इसलिए आवेदन मैन्युअल समीक्षा के लिए भेजा गया",
+        "bn": "মডেল প্যানেলে মতভেদ: প্রধান মডেল (EBM) ও চ্যালেঞ্জার মডেলগুলি একমত হয়নি, তাই আবেদনটি ম্যানুয়াল পর্যালোচনায় পাঠানো হয়েছে",
+    }, False),
+    ("Anomaly abstention:", {
+        "hi": "असामान्य प्रोफ़ाइल: आवेदक का संयुक्त डेटा प्रोफ़ाइल प्रशिक्षण डेटा से सांख्यिकीय रूप से बहुत अलग है, इसलिए मैन्युअल समीक्षा के लिए भेजा गया",
+        "bn": "অস্বাভাবিক প্রোফাইল: আবেদনকারীর সম্মিলিত ডেটা প্রোফাইল প্রশিক্ষণ ডেটা থেকে পরিসংখ্যানগতভাবে অনেক আলাদা, তাই ম্যানুয়াল পর্যালোচনায় পাঠানো হয়েছে",
+    }, False),
+    ("Conformal abstention:", {
+        "hi": "अनिश्चितता: मॉडल आवश्यक विश्वास स्तर पर निर्णय की गारंटी नहीं दे सका, इसलिए मैन्युअल समीक्षा के लिए भेजा गया",
+        "bn": "অনিশ্চয়তা: মডেল প্রয়োজনীয় আস্থার স্তরে সিদ্ধান্তের নিশ্চয়তা দিতে পারেনি, তাই ম্যানুয়াল পর্যালোচনায় পাঠানো হয়েছে",
+    }, False),
+    ("Thin-file applicant: limited alternative data", {
+        "hi": "सीमित क्रेडिट इतिहास: वैकल्पिक डेटा सीमित है",
+        "bn": "সীমিত ক্রেডিট ইতিহাস: বিকল্প ডেটা সীমিত",
+    }, True),
+    ("Consent withdrawn for data source(s):", {
+        "hi": "इन डेटा स्रोतों के लिए सहमति वापस ली गई:",
+        "bn": "এই ডেটা উৎসগুলির জন্য সম্মতি প্রত্যাহার করা হয়েছে:",
+    }, True),
+)
+
+
 def _translate_reason(label: str, lang: str) -> str:
     if lang == "en":
         return label
-    return REASON_I18N.get(label, {}).get(lang, label)
+    if label in REASON_I18N:
+        return REASON_I18N[label].get(lang, label)
+    for prefix, texts, keep_tail in _GATE_REASON_I18N:
+        if label.startswith(prefix) and lang in texts:
+            return texts[lang] + (label[len(prefix):] if keep_tail else "")
+    return label
 
 
 def _outcome_kind(outcome: str) -> str:

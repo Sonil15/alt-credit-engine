@@ -18,7 +18,7 @@ class Settings:
         "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     )
     GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
-    GROQ_MODEL: str = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+    GROQ_MODEL: str = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
 
     # Server-side speech-to-text for voice answers in the psychometric assessment.
     # "sarvam" (Indian-language tuned, primary) | "gemini" (fallback) | "none"

@@ -90,7 +90,7 @@
 **[Layout: 3-Row Fault-Tree Table — Trigger | Automated System Action | Human Recovery]**
 
 1. **LLM or Speech API Outage / Low Confidence**
-   - *System Action:* Automatically routes from Groq (`llama-3.1-8b-instant`) to a **deterministic EN/HI/BN keyword+negation scorer**; Sarvam STT/TTS degrades cleanly to browser Web Speech API without blocking submission.
+   - *System Action:* Automatically routes from Groq (`qwen/qwen3.8-27b`) to a **deterministic EN/HI/BN keyword+negation scorer**; Sarvam STT/TTS degrades cleanly to browser Web Speech API without blocking submission.
    - *Human Visibility:* Warning logged; assessment completes normally with zero dropped state.
 2. **Consent Revoked or Sparse Thin-File Data**
    - *System Action:* Revoked scopes are strictly masked from model inputs and explanations; missing features impute to the **borrower's own cohort median** (never `0.0`). If data confidence drops `<60%`, **Gate 1** overrides `APPROVE → REVIEW`.
@@ -107,7 +107,7 @@
 - **Frontend:** Vanilla HTML/CSS/JS + Jinja2 (`EN`/`HI`/`BN`), in-page Indic virtual keyboards, interactive EBM shape-function viewer, 8-stage **Score Explainer** audit trace.
 - **Backend & Security:** Python 3.11+, FastAPI, SQLAlchemy (async), PBKDF2 salted bearer auth, API-key officer RBAC, AES-256-GCM field vault, visual CAPTCHA + IP rate limiting, Udyam velocity check.
 - **Econometrics & ML:** `statsmodels` (ECM resilience + ADF stationarity), `interpret-core` (**Monotonic EBM Champion**), `catboost` & `scikit-learn` (Challenger panel, Split Conformal calibration, Ledoit-Wolf OOD gate).
-- **AI & Voice (Free-Tier / Open-Source Friendly):** Groq (`llama-3.1-8b-instant`) + deterministic multilingual fallback; Sarvam STT/TTS + Web Speech fallback.
+- **AI & Voice (Free-Tier / Open-Source Friendly):** Groq (`qwen/qwen3.8-27b`) + deterministic multilingual fallback; Sarvam STT/TTS + Web Speech fallback.
 - **Data & Storage:** 100% synthetic/anonymized cohort dataset (`SIMULATE_ALL_FACETS`), zero-config SQLite demo startup (`USE_SQLITE=true`) + Postgres/Alembic schema.
 
 ---

@@ -213,7 +213,7 @@ Copy this block for each feature:
   zero-cost path. A dictated answer lands in the text box for the borrower to review
   and edit before submitting, so a misheard word never silently becomes a wrong answer.
   **Output:** the agent's prompts are read aloud with real Sarvam Hindi/Bengali voices
-  (`bulbul`), toggled live on the assessment page. This fixes a genuine inclusion gap:
+  (`bulbul:v3`), toggled live on the assessment page. This fixes a genuine inclusion gap:
   most laptops/phones ship no `hi-IN`/`bn-IN` system voice, so the browser's built-in
   synthesis is *silent* for exactly the low-literacy vernacular borrowers who most need
   audio; the server voice makes the assessment truly usable by someone who can't read
@@ -267,9 +267,13 @@ Copy this block for each feature:
   path when available. We also caught and fixed a real instance of exactly this risk:
   the configured Groq model (`llama3-8b-8192`) had been silently decommissioned
   upstream, so the LLM path was quietly falling back on *every* open-ended answer with
-  zero trace. Fixed by pinning a current model (`llama-3.1-8b-instant`) and adding a
-  warning log on any future Groq failure. The fallback should be a rare safety net,
-  not an invisible default.
+  zero trace. Fixed by pinning a current model and adding a warning log on any future
+  Groq failure. That log then did its job: in December 2026 it caught the *next*
+  retirement (`llama-3.1-8b-instant`), and we moved to `qwen/qwen3.8-27b` (~0.3s,
+  clean JSON with the same call shape). The same pass caught Sarvam retiring the
+  `bulbul:v2` voice model, now `bulbul:v3`. The fallback should be a rare safety net,
+  not an invisible default, and free-tier model churn is exactly why the fallback
+  exists.
 
 ### Application throttle (anti-gaming the psychometric assessment)
 - **Judge problem it answers:** "A psychometric questionnaire is only predictive the

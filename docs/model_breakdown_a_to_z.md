@@ -233,7 +233,7 @@ $$\Delta y_t^{\text{detrended}} = \alpha_0 + \gamma \left(y_{t-1}^{\text{detrend
 ### 2. Multi-lingual Text Lexicon Scoring
 * **File:** [psychometric/scoring.py](file:///c:/Users/gsran/OneDrive/Desktop/alt-credit-engine/psychometric/scoring.py)
 * **Under the Hood:**
-  Transcripts of spoken answers are sent to Groq (`llama-3.1-8b-instant`) which parses regional code-mixed transliterations (e.g., "रेंट", "इंटरेस्ट") natively.
+  Transcripts of spoken answers are sent to Groq (`qwen/qwen3.8-27b`) which parses regional code-mixed transliterations (e.g., "रेंट", "इंटरेस्ट") natively.
   * **Offline Lexicon Fallback:** If Groq is offline, a local keyword engine scores the text. It matches English words using strict boundaries (`\b`), while matching Devanagari (Hindi) and Bengali as *substrings* to handle regional vowel attachments, suffixes, and inflections.
   * **Negation Window:** The local parser scans for negation particles (`not`, `never`, `nahi`, `na`, `mat`) within a sliding window of $\pm 2$ words on either side of keywords, flipping the responsible/avoidant tag polarity.
   * **Response Validity Check:** Calculates absolute differences between scores on paired control statements to flag inconsistent or random answers:

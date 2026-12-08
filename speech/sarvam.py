@@ -15,10 +15,12 @@ _TTS_URL = "https://api.sarvam.ai/text-to-speech"
 
 _LANGUAGE_CODES = {"en": "en-IN", "hi": "hi-IN", "bn": "bn-IN"}
 
-# bulbul:v2 accepts up to ~1500 characters per request; cap defensively so a long
-# greeting can never trip a 400 (assessment prompts are far shorter in practice).
+# Sarvam retired bulbul:v2 (requests now 400), and v2 voices such as "anushka"
+# don't exist in v3. Cap length defensively so a long greeting can never trip a
+# 400 (assessment prompts are far shorter in practice).
+_TTS_MODEL = "bulbul:v3"
 _TTS_MAX_CHARS = 1500
-_TTS_SPEAKER = "anushka"  # multilingual bulbul:v2 voice; works across en/hi/bn
+_TTS_SPEAKER = "priya"  # multilingual bulbul:v3 voice; works across en/hi/bn
 
 
 class SarvamSpeechProvider(SpeechProvider):
@@ -58,7 +60,7 @@ class SarvamTTSProvider(TTSProvider):
             "text": text[:_TTS_MAX_CHARS],
             "target_language_code": language_code,
             "speaker": _TTS_SPEAKER,
-            "model": "bulbul:v2",
+            "model": _TTS_MODEL,
         }
         headers = {"api-subscription-key": self._api_key, "Content-Type": "application/json"}
 

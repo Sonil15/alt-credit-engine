@@ -198,15 +198,18 @@ async def _ingest_assessment(
 
     from core.config import get_settings
     if get_settings().simulate_all_facets_enabled:
-        # Process the survey synchronously to prevent redirect race conditions
-        await process_vault_record(vault_record.id)
-
-        # Clear any existing MLFeature and FeatureSeries rows for this user to start fresh
+        # Clear any existing MLFeature and FeatureSeries rows for this user to start
+        # fresh. This MUST run before the survey is processed: clearing afterwards
+        # wiped the psychometric traits just extracted from this assessment, so the
+        # model silently scored every demo borrower on cohort-median traits.
         from sqlalchemy import delete as sa_delete
         from models.db_models import MLFeature, FeatureSeries
         await db.execute(sa_delete(MLFeature).where(MLFeature.user_id == user_id).where(MLFeature.feature_name != "is_simulated"))
         await db.execute(sa_delete(FeatureSeries).where(FeatureSeries.user_id == user_id))
         await db.commit()
+
+        # Process the survey synchronously to prevent redirect race conditions
+        await process_vault_record(vault_record.id)
 
         # Estimate latent creditworthiness (theta) from survey traits
         conscientiousness = float(payload.get("conscientiousness", 0.5))

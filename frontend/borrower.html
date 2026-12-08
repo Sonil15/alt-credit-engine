@@ -374,7 +374,10 @@
           
           const nameSpan = document.createElement('span');
           nameSpan.className = 'name';
-          nameSpan.textContent = t('feature-' + driver.feature) || driver.label || driver.feature.replace(/_/g, ' ');
+          // t() echoes the key back when a translation is missing; never show that raw key.
+          const featKey = 'feature-' + driver.feature;
+          const featLabel = t(featKey);
+          nameSpan.textContent = (featLabel && featLabel !== featKey) ? featLabel : (driver.label || driver.feature.replace(/_/g, ' '));
           
           const valSpan = document.createElement('span');
           const pts = driver.points ?? 0;

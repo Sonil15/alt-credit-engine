@@ -172,7 +172,7 @@ Postgres remains the intended production/deployed backend once fixed (a provided
 | `DATABASE_URL` | - | Managed Postgres URL (overrides `USE_SQLITE` and `POSTGRES_*`) |
 | `API_KEY` | - | 32+ char alphanumeric string; protects bank endpoints (`/score/`, `/score/portfolio/summary`, `/score/train`, `/ingest/ground_truth`). If empty, these endpoints are publicly accessible (demo only). |
 | `AES_SECRET_KEY` | dev default | 64-char hex key for AES-256-GCM vault encryption |
-| `GROQ_API_KEY` | - | Optional LLM for psychometric agent (heuristic fallback); uses `llama-3.1-8b-instant` by default |
+| `GROQ_API_KEY` | - | Optional LLM for psychometric agent (heuristic fallback); uses `qwen/qwen3.8-27b` by default |
 | `SPEECH_STT_PROVIDER` | `none` | Server-side speech-to-text: `sarvam` (primary, Indian-language tuned), `gemini` (fallback), or `none` (browser Web Speech API only) |
 | `SARVAM_API_KEY` | - | Sarvam AI key; powers STT when `SPEECH_STT_PROVIDER=sarvam`, and also enables the assessment's "AI voice" (server TTS) toggle whenever set |
 | `GEMINI_API_KEY` | - | Google Gemini API key; required if `SPEECH_STT_PROVIDER=gemini` |

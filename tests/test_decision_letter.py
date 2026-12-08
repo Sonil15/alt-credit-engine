@@ -49,9 +49,19 @@ def test_render_translates_reasons_and_title():
 
 
 def test_unknown_reason_falls_back_to_english():
-    letter = _reject_letter(reasons=["Thin-file applicant: limited alternative data (telecom)"])
+    letter = _reject_letter(reasons=["Some brand-new reason the vocabulary lacks"])
     hi = render_letter(letter, "hi")
-    assert hi["letter"]["reasons"][0].startswith("Thin-file applicant")
+    assert hi["letter"]["reasons"][0] == "Some brand-new reason the vocabulary lacks"
+
+
+def test_gate_reasons_translate_and_keep_details():
+    letter = _reject_letter(reasons=[
+        "Model panel disagreement: champion (EBM) and challengers did not reach consensus, routed to manual review",
+        "Thin-file applicant: limited alternative data (telecom)",
+    ])
+    hi = render_letter(letter, "hi")["letter"]["reasons"]
+    assert hi[0].startswith("मॉडल पैनल असहमति")
+    assert hi[1].startswith("सीमित क्रेडिट इतिहास") and hi[1].endswith("(telecom)")
 
 
 def test_plain_text_contains_reasons_and_pending_note():
