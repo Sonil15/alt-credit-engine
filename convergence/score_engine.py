@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
+import time
 from typing import Any
 from uuid import UUID
 
@@ -795,11 +797,51 @@ async def score_user(
 
     if persist:
         await _persist_decision(session, result)
+        invalidate_portfolio_cache()
     return result
+
+
+_PORTFOLIO_CACHE_TTL_SEC = 120.0
+_PORTFOLIO_CACHE: dict[str, Any] = {
+    "results": None,
+    "summary": None,
+    "ts": 0.0,
+}
+_PORTFOLIO_LOCK = asyncio.Lock()
+
+
+def invalidate_portfolio_cache() -> None:
+    """Clear cached portfolio scores and summary so the next dashboard read recomputes."""
+    _PORTFOLIO_CACHE["results"] = None
+    _PORTFOLIO_CACHE["summary"] = None
+    _PORTFOLIO_CACHE["ts"] = 0.0
 
 
 async def score_all_users(session: AsyncSession) -> list[dict[str, Any]]:
     """Score every user (both alt-credit and bureau-gated) in the database."""
+    now = time.monotonic()
+    if (
+        _PORTFOLIO_CACHE["results"] is not None
+        and (now - _PORTFOLIO_CACHE["ts"]) < _PORTFOLIO_CACHE_TTL_SEC
+    ):
+        return _PORTFOLIO_CACHE["results"]
+
+    async with _PORTFOLIO_LOCK:
+        now = time.monotonic()
+        if (
+            _PORTFOLIO_CACHE["results"] is not None
+            and (now - _PORTFOLIO_CACHE["ts"]) < _PORTFOLIO_CACHE_TTL_SEC
+        ):
+            return _PORTFOLIO_CACHE["results"]
+        results = await _compute_all_user_scores(session)
+        _PORTFOLIO_CACHE["results"] = results
+        _PORTFOLIO_CACHE["summary"] = None
+        _PORTFOLIO_CACHE["ts"] = time.monotonic()
+        return results
+
+
+async def _compute_all_user_scores(session: AsyncSession) -> list[dict[str, Any]]:
+    """Compute scores for every user (both alt-credit and bureau-gated) in the database."""
     # Fetch all borrower accounts to identify bureau-gated users
     accounts_res = await session.execute(select(BorrowerAccount))
     accounts = accounts_res.scalars().all()
@@ -974,6 +1016,13 @@ async def score_all_users(session: AsyncSession) -> list[dict[str, Any]]:
 
 async def portfolio_summary(session: AsyncSession) -> dict[str, Any]:
     """Aggregate portfolio metrics for bank dashboard."""
+    now = time.monotonic()
+    if (
+        _PORTFOLIO_CACHE["summary"] is not None
+        and (now - _PORTFOLIO_CACHE["ts"]) < _PORTFOLIO_CACHE_TTL_SEC
+    ):
+        return _PORTFOLIO_CACHE["summary"]
+
     scores = await score_all_users(session)
     wide = await fetch_features_wide(session)
     if not scores:
@@ -1007,7 +1056,7 @@ async def portfolio_summary(session: AsyncSession) -> dict[str, Any]:
         else:
             distribution[approve_key] += 1
 
-    return {
+    summary_payload = {
         "total_users": total,
         "approval_rate": round(approvals / total, 4),
         "review_rate": round(reviews / total, 4),
@@ -1018,6 +1067,8 @@ async def portfolio_summary(session: AsyncSession) -> dict[str, Any]:
         "decision_thresholds": decision_thresholds(),
         "fairness": compute_fairness_report(scores, wide),
     }
+    _PORTFOLIO_CACHE["summary"] = summary_payload
+    return summary_payload
 
 
 def _score_distribution_keys() -> tuple[str, str, str]:

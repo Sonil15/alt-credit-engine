@@ -151,4 +151,4 @@
 - **Track:** Web2 · AI for Bharat (FinTech & Financial Inclusion)
 - **Team Lead:** **Sonil Negi** · 4th Year, IIT Kharagpur · `sonilnegi088@gmail.com` · `9027636317`
 - **Member 1:** **Gauri Rane** · 4th Year, IIT Kharagpur · `auri@kgpian.iitkgp.ac.in` · `7559283719`
-- **Repo & Live Demo:** `[Public GitHub Repo URL]` · `[3-Min Demo Video Link]`
+- **Repo & Live Demo:** `https://github.com/Sonil15/alt-credit-engine/tree/code-relay-5` · `https://alt-credit-engine-sglg.onrender.com` · `[3-Min Demo Video Link]`

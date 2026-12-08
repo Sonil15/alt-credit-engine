@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -34,7 +35,20 @@ async def lifespan(app: FastAPI):
             logger.exception("Startup seeding failed (continuing without seed data)")
     init_model_cache()
     logger.info("Alt-Credit Engine ready (model=%s).", get_model_version())
+
+    async def _prewarm_dashboard() -> None:
+        try:
+            from convergence.score_engine import portfolio_summary
+            from core.database import AsyncSessionLocal
+            async with AsyncSessionLocal() as db:
+                await portfolio_summary(db)
+            logger.info("Dashboard portfolio cache pre-warmed.")
+        except Exception:
+            logger.debug("Dashboard pre-warm skipped/failed", exc_info=True)
+
+    prewarm_task = asyncio.create_task(_prewarm_dashboard())
     yield
+    prewarm_task.cancel()
     logger.info("Shut down Alt-Credit Engine.")
 
 
