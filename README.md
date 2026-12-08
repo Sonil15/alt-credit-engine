@@ -1,5 +1,12 @@
 # Alt-Credit Engine
 
+> **Code Relay 5.0 · Round 1 (Team Bubbleguppies)** · Web2 · AI for Bharat · FinTech & Financial Inclusion
+>
+> - **Demo video (3 min):** https://drive.google.com/file/d/13j7UmZu9qh3lewn-xmEn6zHhFUUuTsxP/view?usp=sharing
+> - **Live prototype:** https://alt-credit-engine-sglg.onrender.com (free tier; the first load after idle can take ~1 min)
+> - **Deck:** [Alt_Credit_Engine_Bubbleguppies.pdf](Alt_Credit_Engine_Bubbleguppies.pdf) · **Agent Card:** [AgentCard_Bubbleguppies.pdf](AgentCard_Bubbleguppies.pdf)
+> - **Simulated in this prototype:** Aadhaar eKYC, DigiLocker, OTP and the bureau check. **Live:** LLM business profiling, voice, consent gating, AES-256-GCM vault, econometrics + glass-box EBM scoring, integrity gates, fairness monitor, officer sign-off.
+
 Privacy-preserving alternate credit scoring system for thin-file borrowers in India. Ingests alternative data (telecom, e-commerce, geolocation, cashflow, psychometric survey), encrypts it at rest, extracts ML features, and produces a **300–900 credit score** with EBM-native explainability, adverse-action reason codes, five-facet sub-scores, risk-based lending terms, and portfolio fairness monitoring.
 
 ## Architecture
