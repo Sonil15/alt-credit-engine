@@ -1,8 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "Waiting for PostgreSQL..."
-until python -c "
+if [ "${USE_SQLITE:-false}" != "true" ]; then
+  echo "Waiting for PostgreSQL..."
+  until python -c "
 import asyncio
 from sqlalchemy import text
 from core.database import engine
@@ -13,8 +14,9 @@ async def check():
 
 asyncio.run(check())
 " 2>/dev/null; do
-  sleep 2
-done
+    sleep 2
+  done
+fi
 
 echo "Initializing database..."
 python -c "

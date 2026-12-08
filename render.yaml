@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: alt-credit-engine
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: USE_SQLITE
+        value: "true"
+      - key: SEED_ON_STARTUP
+        value: "true"
+      - key: SIMULATE_ALL_FACETS
+        value: "true"
+      - key: AES_SECRET_KEY
+        value: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      - key: SPEECH_STT_PROVIDER
+        value: "none"
+      - key: CORS_ORIGINS
+        value: "*"
