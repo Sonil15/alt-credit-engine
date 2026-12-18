@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, finance-next-2026]
   pull_request:
     branches: [main, master]
 

@@ -58,7 +58,7 @@ LINES = {
             "Simulated: eKYC & bureau. Live: scoring, consent, encryption, voice."),
 }
 
-# Which problem-statement / Code Relay item each scene demonstrates (on-screen chip).
+# Which problem-statement / focus-area item each scene demonstrates (on-screen chip).
 CHIPS = {
     "S2": "No credit history needed",
     "S3": "Consent-based data flow · Privacy & encryption",

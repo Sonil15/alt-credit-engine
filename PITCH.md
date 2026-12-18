@@ -656,6 +656,13 @@ Copy this block for each feature:
 - **Differentiator:** Most agricultural credit scoring relies purely on satellite crop indicators or self-declarations. We use verified government e-NAM transaction history (`enam_receipt_volume`) as hard financial proof of crop sales.
 - **Demo moment:** Under a Farmer applicant, show their `enam_receipt_volume` driver loaded with verified Mandi sales numbers, directly proving their repayment capacity.
 
+### Concrete business case (who pays, what it costs, what the lender saves)
+- **Judge problem it answers:** "Nice tech, but who pays for this, and does the math work?"
+- **Pitch line:** "The lender pays per decision; a decision costs us close to nothing because scoring is CPU-only and every AI call has a free fallback; the lender saves officer hours on every file the engine decides on its own."
+- **Differentiator:** Most teams stop at the model. We price it (tiered per-decision fee, free shadow-mode pilot), show our own cost per decision as a formula built from what one application actually calls (at most 2 LLM calls, ~12 voice prompts, CPU scoring), and give the lender a worked saving per 1,000 applications plus the pilot KPIs we would report.
+- **Demo moment:** One slide: fee vs officer-hours saved per 1,000 thin-file applications, then the KPI list a pilot lender would track.
+- **Honest caveat:** Prices and saving inputs are assumptions until checked against vendor price pages and a pilot lender's numbers; the formulas, not the example values, are the claim.
+
 ---
 
 ## Cross-cutting narrative (the one-paragraph story)

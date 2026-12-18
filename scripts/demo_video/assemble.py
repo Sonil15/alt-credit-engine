@@ -84,8 +84,15 @@ def checklist(done, new):
     return '<div class="check"><h4>Problem statement coverage</h4>' + "".join(rows) + "</div>"
 
 
+# Branding for the Finance Next Hackathon 2026 video. Confirm TEAM matches the
+# team name registered with the organisers before rendering.
+TEAM = "Bubbleguppies"
+EVENT = "Finance Next Hackathon 2026"
+BRANCH = "finance-next-2026"
+
+
 def page_phone(step, chip, cap, done, new):
-    return (f'<div class="brand">Alt-Credit Engine · <b>Team Bubbleguppies</b></div><div class="phone"></div>'
+    return (f'<div class="brand">Alt-Credit Engine · <b>Team {escape(TEAM)}</b></div><div class="phone"></div>'
             f'<div class="panel"><div class="step">{escape(step)}</div>'
             + (f'<div class="chip">✓ {escape(chip)}</div>' if chip else "")
             + f'<div class="cap">{escape(cap)}</div>{checklist(done, new)}</div>')
@@ -101,11 +108,11 @@ def page_title(state):
     if state == 0:
         return ('<div class="card"><div class="big"><em>400 million</em> Indians<br>have no credit history.</div>'
                 '<div class="sub">Street vendors, farmers, gig workers, homemakers, students: not risky, just never measured.</div></div>'
-                '<div class="brand" style="left:160px">Code Relay 5.0 · AI for Bharat · FinTech &amp; Financial Inclusion</div>')
+                f'<div class="brand" style="left:160px">{escape(EVENT)} · Financial Inclusion · AI-Powered Finance</div>')
     return ('<div class="card"><div class="big">Alt-Credit <em>Engine</em></div>'
             '<div class="sub">A consent-first, glass-box credit engine that lets thin-file borrowers get a loan digitally, '
             'with no credit history, in English, Hindi or Bengali.</div></div>'
-            '<div class="meta"><b>Team Bubbleguppies</b> · IIT Kharagpur<br>Code Relay 5.0 · Prototype round</div>')
+            f'<div class="meta"><b>Team {escape(TEAM)}</b> · IIT Kharagpur<br>{escape(EVENT)}</div>')
 
 
 def page_close():
@@ -113,9 +120,9 @@ def page_close():
     return ('<div class="card" style="padding-right:820px"><div class="big" style="font-size:72px">Credit for the<br><em>last user.</em></div>'
             '<div class="sub" style="font-size:28px">Live in this prototype: scoring, consent, encryption, voice, LLM profiling, officer sign-off.<br>'
             'Simulated: Aadhaar eKYC, DigiLocker, bureau check.</div>'
-            '<div class="sub" style="font-size:26px;color:#cbd5e1;margin-top:34px">alt-credit-engine-sglg.onrender.com<br>github.com/Sonil15/alt-credit-engine · branch code-relay-5</div></div>'
+            f'<div class="sub" style="font-size:26px;color:#cbd5e1;margin-top:34px">alt-credit-engine-sglg.onrender.com<br>github.com/Sonil15/alt-credit-engine · branch {BRANCH}</div></div>'
             f'<div class="panel" style="left:1180px;top:200px;width:620px">{checklist(allk, set())}</div>'
-            '<div class="brand" style="left:160px">Alt-Credit Engine · <b>Team Bubbleguppies</b></div>')
+            f'<div class="brand" style="left:160px">Alt-Credit Engine · <b>Team {escape(TEAM)}</b></div>')
 
 
 async def render(pages):

@@ -1,6 +1,8 @@
-# Demo video build (Round 1)
+# Demo video build (Finance Next Hackathon 2026)
 
-Rebuilds `Alt_Credit_Engine_Demo_Bubbleguppies.mp4` (1080p, <3:00) from the live local app.
+Builds the 1080p, under-3-minute demo video from the live local app (output: `video/out/alt_credit_demo.mp4`).
+The narration in `script.py` is still the previous cut; replace it with the lines in
+the Finance Next video script in the team's local notes (`team_notes/VIDEO_SCRIPT.md`, not tracked) once that script is final.
 
 - `script.py`: narration lines, captions, problem-statement chips (edit here).
 - `narrate.py`: Sarvam bulbul:v3 voiceover (`PACE=1.15`, narrator `aditya`). Run with `.venv/bin/python` from repo root.

@@ -1,11 +1,21 @@
 # Alt-Credit Engine
 
-> **Code Relay 5.0 · Round 1 (Team Bubbleguppies)** · Web2 · AI for Bharat · FinTech & Financial Inclusion
+[![CI](https://github.com/Sonil15/alt-credit-engine/actions/workflows/ci.yml/badge.svg?branch=finance-next-2026)](https://github.com/Sonil15/alt-credit-engine/actions/workflows/ci.yml)
+![Tests](https://img.shields.io/badge/tests-126%20passing-brightgreen)
+![Python](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![Model](https://img.shields.io/badge/model-glass--box%20EBM-6f42c1)
+![Languages](https://img.shields.io/badge/languages-EN%20%7C%20HI%20%7C%20BN-orange)
+[![Live demo](https://img.shields.io/badge/live%20demo-Render-46E3B7?logo=render&logoColor=white)](https://alt-credit-engine-sglg.onrender.com)
+[![Business case](https://img.shields.io/badge/business%20case-%E2%82%B90%20marginal%20cost%20per%20score-0a7d5a)](docs/finance_next/BUSINESS_CASE.md)
+[![Docs](https://img.shields.io/badge/docs-technical-blue)](docs/finance_next/TECHNICAL.md)
+
+> **Finance Next Hackathon 2026** (FinTech Forge, Proton Solutions) · Financial Inclusion · AI-Powered Finance · Fraud & Risk
 >
-> - **Demo video (3 min):** https://drive.google.com/file/d/13j7UmZu9qh3lewn-xmEn6zHhFUUuTsxP/view?usp=sharing
 > - **Live prototype:** https://alt-credit-engine-sglg.onrender.com (free tier; the first load after idle can take ~1 min)
-> - **Deck:** [Alt_Credit_Engine_Bubbleguppies.pdf](Alt_Credit_Engine_Bubbleguppies.pdf) · **Agent Card:** [AgentCard_Bubbleguppies.pdf](AgentCard_Bubbleguppies.pdf)
-> - **Simulated in this prototype:** Aadhaar eKYC, DigiLocker, OTP and the bureau check. **Live:** LLM business profiling, voice, consent gating, AES-256-GCM vault, econometrics + glass-box EBM scoring, integrity gates, fairness monitor, officer sign-off.
+> - **Demo video:** _link added once the Finance Next cut is recorded_
+> - **Business case:** [docs/finance_next/BUSINESS_CASE.md](docs/finance_next/BUSINESS_CASE.md) · **Technical documentation:** [docs/finance_next/TECHNICAL.md](docs/finance_next/TECHNICAL.md)
+> - **Simulated in this prototype:** Aadhaar eKYC, DigiLocker, OTP, liveness, Udyam lookup and the bureau check. **Live:** LLM business profiling, voice, consent gating, AES-256-GCM vault, econometrics + glass-box EBM scoring, integrity gates, fairness monitor, officer sign-off.
 
 Privacy-preserving alternate credit scoring system for thin-file borrowers in India. Ingests alternative data (telecom, e-commerce, geolocation, cashflow, psychometric survey), encrypts it at rest, extracts ML features, and produces a **300–900 credit score** with EBM-native explainability, adverse-action reason codes, five-facet sub-scores, risk-based lending terms, and portfolio fairness monitoring.
 
@@ -43,7 +53,7 @@ AA Consent Gateway → Ingest API → AES-256 Vault → Preprocessing → ml_fea
 | **Confidence / thin-file** | Data-sufficiency score from how many facets are backed by real data; low-confidence files routed to review, never silent auto-approve |
 | **Audit trail** | Every decision logged to `score_decisions` table |
 | **Self-seeding startup** | Demo cohort auto-loads into the DB on first boot (idempotent), no manual seed/load/train; SQLite mode is the primary path for live demos |
-| **Deployment** | Local SQLite run for demos today; Docker + docker-compose (Postgres) is the intended production path, currently broken, fix planned before the finale |
+| **Deployment** | Docker image on Render (free tier, SQLite, self-seeding, see `render.yaml`); docker-compose with Postgres is the production-shaped path and is not yet verified end to end |
 | **Multilingual psychometrics** | Agent-guided assessment in EN/HI/BN with deterministic trait scoring; language is chosen once (at login/consent) and carried through the whole flow (the in-chat language picker stays hidden on `/assessment` so it can't be changed mid-session; Likert questions use tap-to-select buttons (text input hidden); open-ended questions show a text input box, an on-screen Hindi/Bengali keyboard toggle (Devanagari/Bengali layouts with matras, translated Space/Backspace/Clear, so typing native script never depends on the device having an Indic system keyboard installed), *and a mic button* for voice answers (Sarvam STT primary, Gemini fallback, browser Web Speech API default); transcribed text lands in the input box for borrower review/edit before submit; agent prompts can be **read aloud in real Hindi/Bengali voices** (Sarvam `bulbul` TTS) via a live "AI voice" toggle) closing the gap where most devices have no `hi-IN`/`bn-IN` system voice and stay silent; toggling off reverts to the browser's built-in speech synthesis; animated processing screen shown while scoring runs. Enforces time limits with partial submission handling. |
 | **Borrower onboarding** | Pre-consent intent capture: borrower selects category (Salaried, Vendor, Farmer, Student, etc.), purpose (linked to category), and requested loan amount, all in EN/HI/BN; free-text fields (business description, "Other" purpose) carry the same on-screen Hindi/Bengali keyboard as the assessment page. Moves category selection off the portal page to a dedicated onboarding flow. |
 | **LLM business profiler** | MSME borrowers (Vendor/Farmer) describe their business in free text (any language, typed via the on-screen Indic keyboard or a system keyboard); Groq LLM extracts sector, vintage, turnover, seasonality, employees with confidence routing; deterministic multilingual fallback (lakh/hazaar numerals, keyword sector maps) when unsure or offline; borrower confirms every field before submit; raw description encrypted to vault. |
@@ -71,9 +81,9 @@ Open http://localhost:8000/dashboard, populated automatically.
 
 Seeding is idempotent (it skips if the database already has data), so restarts are safe. Training stays an explicit action (`POST /score/train` or `python -m models_ai.train`) so you can demo the full ECM + EBM ensemble pipeline live. `SEED_ON_STARTUP` defaults to `true`; set it to `false` if you want an empty database on boot.
 
-## Docker + Postgres (production-shaped configuration - currently broken, fix planned)
+## Docker + Postgres (production-shaped configuration, not yet verified)
 
-This is the configuration meant for managed Postgres hosts (e.g. Render): same self-seeding behaviour, but against Postgres instead of SQLite. It's currently not working locally; SQLite is the path actually used for demos until this is fixed.
+This is the configuration meant for managed Postgres hosts: same self-seeding behaviour, but against Postgres instead of SQLite. The hosted demo runs the same Docker image with SQLite (see `render.yaml`); the Postgres compose path has not been verified end to end yet.
 
 ```bash
 cp .env.example .env
@@ -212,8 +222,8 @@ graph TD
     AltCredit --> RedFlag[Hard-Policy Red-Flag Screen]
     RedFlag -->|Transience + zero income, OR Salaried with 5+ missed telecom| Reject
     RedFlag -->|No red flag| Score{Alternative Score}
-    Score -->|Alternative Score >= 650?| Gate1[Gate 1: Data Confidence Check]
-    Score -->|Alternative Score < 650?| Review[Route to REVIEW / REJECT]
+    Score -->|Alternative Score >= 720?| Gate1[Gate 1: Data Confidence Check]
+    Score -->|Alternative Score < 720?| Review[Route to REVIEW / REJECT]
     
     Gate1 -->|Confidence >= 60%| Gate2[Gate 2: Challenger Panel Agreement]
     Gate1 -->|Confidence < 60%| Review
@@ -300,18 +310,20 @@ The models are trained on identical splits of the target database to ensure fair
 
 | Metric / Model | Champion (EBM) | Challenger (CatBoost) | Challenger (Logistic Regression) |
 | :--- | :--- | :--- | :--- |
-| **Holdout AUC** | `0.6667` | `0.7500` | `0.3333` |
-| **Gini Coefficient** | `0.3333` | - | - |
-| **Kolmogorov-Smirnov (KS)** | `0.6111` | - | - |
-| **Holdout Accuracy** | `90.00%` | - | - |
-| **CV AUC (5-fold Mean ± Std)** | `0.7681 ± 0.1903` | - | - |
+| **Holdout AUC** (20 rows) | `0.611` | `0.417` | `0.667` |
+| **Gini Coefficient** | `0.222` | - | - |
+| **Kolmogorov-Smirnov (KS)** | `0.389` | - | - |
+| **CV AUC (5-fold mean ± std)** | `0.721 ± 0.199` | - | - |
 
-- **Conformal Calibration**: Target coverage is set to `90.0%` ($\alpha = 0.10$). Current empirical coverage is `93.75%` on the held-out calibration split ($N = 16$).
-- **Scorecard Anchoring**: The 300–900 scorecard is calibrated with a base score of 600 at base odds of 10:1 (corresponding to the population's real default rate of ~13%).
-- **Decision Cutoffs**:
-  - **APPROVE**: Score $\ge 650$ (EBM Probability of Default $\le 4.76\%$)
-  - **REVIEW**: Score $\ge 560$ (EBM Probability of Default $\le 14.83\%$)
+Source: `models_ai/artifacts/model_card.json` (100 synthetic borrowers). With a 20-row holdout these numbers are noisy; they show the pipeline works end to end, not real-world accuracy.
+
+- **Conformal Calibration**: Target coverage `90%` ($\alpha = 0.10$) on a held-out calibration split ($N = 20$).
+- **Scorecard Anchoring**: 300–900 PDO scorecard (base score 600, PDO 50), with prior correction to the population default rate and temperature scaling.
+- **Decision Cutoffs** (`convergence/panel.py`, single source of truth):
+  - **APPROVE**: Score $\ge 720$
+  - **REVIEW**: Score $\ge 560$
   - **REJECT**: Score $< 560$
+  - Live values, with the matching default probabilities, are served at `/score/model/card`.
 
 ### Model Feature Schema (42 Input Variables)
 
@@ -374,12 +386,11 @@ Explainable Boosting Machine (EBM) feature contributions (pre-calculated per-fea
 
 ## Deployment
 
-The intended production target is **Render** (Web Service + managed Postgres), via the Docker + docker-compose path above; this is currently broken and not what we're demoing (see Quick Start). Once fixed, deploy in the Render dashboard:
+The hosted demo runs on **Render** as a Docker web service (free tier) using `render.yaml`: SQLite, self-seeding on startup, simulated data facets enabled, health check at `/health`.
 
-1. Connect this GitHub repo and set **Dockerfile** as the build method
-2. Add a Postgres instance and set `DATABASE_URL` on the web service
-3. Copy remaining env vars from `.env.example` (`API_KEY`, `AES_SECRET_KEY`, etc.)
-4. Set start command to `bash scripts/entrypoint.sh` and health check path to `/health`
+1. Connect this GitHub repo in Render and choose the blueprint (`render.yaml`), or create a Docker web service manually
+2. Set secrets in the Render dashboard rather than in the file: `AES_SECRET_KEY`, `API_KEY`, and optionally `GROQ_API_KEY` / `SARVAM_API_KEY`
+3. For Postgres, add a managed instance and set `DATABASE_URL` (it takes precedence over `USE_SQLITE`)
 
 Set `SEED_ON_STARTUP=true` (the default) so the demo dashboard is populated on first boot. The legacy `AUTO_SEED_ON_STARTUP` flag in `scripts/entrypoint.sh` triggers an alternate full generate → API load → train path and is not needed when using the bundled model artifacts.
 
