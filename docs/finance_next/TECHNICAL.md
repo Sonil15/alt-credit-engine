@@ -56,7 +56,7 @@ Borrower UI (EN/HI/BN)                     Officer UI
 | `psychometric/` | the item bank (11 items: 10 forced-choice, 1 open-ended), session flow and scoring |
 | `speech/` | the speech provider layer (Sarvam first, then Gemini, then the browser) |
 | `frontend/` | HTML, CSS and JS pages for borrowers and officers, plus translations |
-| `tests/` | 135 automated tests (pytest) |
+| `tests/` | 139 automated tests (pytest) |
 
 ## 3. Tech stack
 
@@ -207,7 +207,7 @@ Endpoints" section has the full endpoint table.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 USE_SQLITE=true uvicorn api.main:app --port 8000      # self-seeds demo data
-python -m pytest tests/ -q                            # 135 tests
+python -m pytest tests/ -q                            # 139 tests
 ```
 
 Deployment uses the Render blueprint in `render.yaml` (Docker, SQLite, self-seeding, with

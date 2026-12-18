@@ -14,7 +14,8 @@ class AESEncryption:
 
     def __init__(self, key_hex: str | None = None) -> None:
         settings = get_settings()
-        key_material = key_hex or settings.AES_SECRET_KEY
+        # Tolerate the whitespace/quotes a dashboard paste often adds ("<hex>\n").
+        key_material = (key_hex or settings.AES_SECRET_KEY or "").strip().strip("'\"").strip()
         try:
             self._key = binascii.unhexlify(key_material)
         except binascii.Error as exc:

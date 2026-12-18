@@ -202,6 +202,14 @@ async def ensure_seeded() -> dict:
         logger.warning("Mock data not found at %s; skipping bootstrap seed.", MOCK_DATA_PATH)
         return {"seeded": False, "reason": "no_mock_data"}
 
+    # Fail once, loudly, on a bad vault key instead of logging 100 identical
+    # per-borrower errors and leaving an empty demo.
+    try:
+        get_encryptor()
+    except ValueError as exc:
+        logger.error("Demo seed skipped: %s Check the AES_SECRET_KEY env var.", exc)
+        return {"seeded": False, "reason": "invalid_aes_key"}
+
     profiles = json.loads(MOCK_DATA_PATH.read_text(encoding="utf-8"))
     logger.info("Seeding %d demo borrowers (encrypt -> vault -> preprocess)...", len(profiles))
 

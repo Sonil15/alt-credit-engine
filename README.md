@@ -1,7 +1,7 @@
 # Alt-Credit Engine
 
 [![CI](https://github.com/Sonil15/alt-credit-engine/actions/workflows/ci.yml/badge.svg?branch=finance-next-2026)](https://github.com/Sonil15/alt-credit-engine/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-135%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-139%20passing-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![Model](https://img.shields.io/badge/model-glass--box%20EBM-6f42c1)
