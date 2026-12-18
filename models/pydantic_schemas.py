@@ -349,6 +349,7 @@ class CreditScoreResponse(BaseModel):
     approval_likelihood: str | None = None
     actionable_insights: list[str] = []
     cohort: str | None = None
+    coach: dict[str, Any] | None = None
 
     @field_validator("probability_of_default", mode="before")
     @classmethod

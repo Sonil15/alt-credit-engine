@@ -120,7 +120,7 @@ def page_close():
     return ('<div class="card" style="padding-right:820px"><div class="big" style="font-size:72px">Credit for the<br><em>last user.</em></div>'
             '<div class="sub" style="font-size:28px">Live in this prototype: scoring, consent, encryption, voice, LLM profiling, officer sign-off.<br>'
             'Simulated: Aadhaar eKYC, DigiLocker, bureau check.</div>'
-            f'<div class="sub" style="font-size:26px;color:#cbd5e1;margin-top:34px">alt-credit-engine-sglg.onrender.com<br>github.com/Sonil15/alt-credit-engine · branch {BRANCH}</div></div>'
+            f'<div class="sub" style="font-size:26px;color:#cbd5e1;margin-top:34px">alt-credit-engine-finance-next.onrender.com<br>github.com/Sonil15/alt-credit-engine · branch {BRANCH}</div></div>'
             f'<div class="panel" style="left:1180px;top:200px;width:620px">{checklist(allk, set())}</div>'
             f'<div class="brand" style="left:160px">Alt-Credit Engine · <b>Team {escape(TEAM)}</b></div>')
 

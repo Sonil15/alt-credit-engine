@@ -47,6 +47,27 @@
         "cd '/Users/sonil/Desktop/mini projects/alt-credit-engine' && USE_SQLITE=true AUTO_SEED_ON_STARTUP=true SIMULATE_ALL_FACETS=true .venv/bin/python -m uvicorn api.main:app --port 8010"
       ],
       "port": 8010
+    },
+    {
+      "name": "alt-credit-direct",
+      "runtimeExecutable": "/Users/sonil/Desktop/mini projects/alt-credit-engine/.venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "api.main:app",
+        "--port",
+        "8030",
+        "--app-dir",
+        "/Users/sonil/Desktop/mini projects/alt-credit-engine"
+      ],
+      "env": {
+        "USE_SQLITE": "true",
+        "SIMULATE_ALL_FACETS": "true",
+        "API_KEY": "",
+        "AUTO_SEED_ON_STARTUP": "true"
+      },
+      "cwd": "/Users/sonil/Desktop/mini projects/alt-credit-engine",
+      "port": 8030
     }
   ]
 }

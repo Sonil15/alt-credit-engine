@@ -194,32 +194,32 @@ Copy this block for each feature:
   unchanged, and `base_points + Σ driver_points` still reconciles to the score exactly
   (base_points now reads as "the typical applicant's score").
 
-### What-if coach: an exact path to approval (IN PROGRESS)
-- **Status:** in active development for Finance Next. Pitch it as "what we're building
-  now"; never demo it as finished until it ships. Update this entry when it lands.
-  The point values below are illustrative until measured on the real build.
+### What-if coach: an exact path to approval
 - **Judge problem it answers:** "A rejected borrower gets a tip like 'pay bills on time'.
   So what? How much would that actually help, and what should they do first?"
-- **Pitch line:** "We don't just tell a rejected borrower *why*; we show them the exact
-  path to yes: 'pay your next 3 recharges on time, +38 points; keep a small buffer for
-  2 months, +21 points; do both and you reach Approve.'"
+- **Pitch line:** "We don't just tell a borrower *why*; we show them the exact path to
+  yes: 'keep the money in your account steadier, +43 points; keep your online spending
+  steadier, +39 points; do both and you reach Approve.'"
 - **Differentiator:** Counterfactual advice on a black box is an approximation searched
   from outside the model. Ours is exact: the champion is purely additive (one term per
-  feature, no interactions), so changing one behaviour changes exactly one term, and we
-  re-run the real model to get the number. Three guardrails make it trustworthy:
-  (1) it only suggests things a person can change (bill timeliness, balance buffer,
-  spending and cash-flow stability), never fixed traits and never how to answer the
-  assessment; (2) each step moves a signal to where a typical peer in the borrower's own
-  cohort already sits, so no step is unrealistic; (3) every path is re-checked against all
-  five safety gates, so it never promises an approval the engine wouldn't actually give.
-  The monotonic constraints guarantee the advice can't point the wrong way (missed
-  payments can never be the route to a higher score).
-- **Demo moment (planned):** A rejected vendor's result page in Hindi shows "Your path to
-  approval": two or three steps, each with its points, adding up to the 720 approve line.
-  The officer sees the same paths in the Score Explainer for REVIEW cases.
-- **Honest caveat:** Points are exact *for this model*; real behaviour change takes months
-  of new data, and the model is trained on synthetic borrowers, so the numbers illustrate
-  the mechanism until a pilot retrains on real repayment outcomes.
+  feature, no interactions), and the coach re-runs the real engine, every gate included,
+  for each step it suggests. Our tests prove it: applying the suggested changes through
+  the public scoring path returns exactly the score and outcome the coach promised.
+  Three guardrails make it trustworthy: (1) it only suggests things a person can change
+  (bill timeliness, a balance buffer, spending and cash-flow stability, putting business
+  sales on record), never income, fixed traits or how to answer the assessment; (2) each
+  step only goes as far as a typical peer in the borrower's own cohort already is;
+  (3) if a safety gate would still hold the case, it names the gate and doesn't promise
+  approval. The monotonic constraints mean the advice can't point the wrong way.
+- **Demo moment:** A gig worker at 651 (REVIEW) opens their result page in Hindi and sees
+  "Your path to approval": two steps, +43 and +39, with a bar crossing the 720 line. Then
+  open step 9 of the Score Explainer to show the officer sees the same steps, with the
+  raw values.
+- **Honest caveat:** It doesn't overpromise. On the 100-borrower demo portfolio, 4 of the
+  65 non-approved borrowers get a path to approval and 5 more move from reject to review;
+  most gain points but stay in their band, because peer-level changes rarely turn a weak
+  file into an approval. Behaviour change takes months to show in the data, and the
+  model is trained on synthetic borrowers, so step sizes need re-deriving from pilot data.
 
 ### Zero-friction demo run
 - **Judge problem it answers:** "Will this actually run, or is it a fragile demo?"
@@ -701,5 +701,5 @@ Copy this block for each feature:
 > in their own language, consent-first. We replaced an unexplainable decider with a
 > transparent one at zero accuracy cost, and turned the cases the models argue about
 > into a human-review safety net instead of silent auto-approvals. And because the
-> model is readable, we're now using it to answer the borrower's real question, 'what
-> would it take?', with an exact, step-by-step path to approval."*
+> model is readable, it answers the borrower's real question, 'what would it take?',
+> with an exact, step-by-step path to approval."*

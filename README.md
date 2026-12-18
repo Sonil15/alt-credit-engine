@@ -1,23 +1,23 @@
 # Alt-Credit Engine
 
 [![CI](https://github.com/Sonil15/alt-credit-engine/actions/workflows/ci.yml/badge.svg?branch=finance-next-2026)](https://github.com/Sonil15/alt-credit-engine/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-126%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-135%20passing-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![Model](https://img.shields.io/badge/model-glass--box%20EBM-6f42c1)
 ![Languages](https://img.shields.io/badge/languages-EN%20%7C%20HI%20%7C%20BN-orange)
-[![Live demo](https://img.shields.io/badge/live%20demo-Render-46E3B7?logo=render&logoColor=white)](https://alt-credit-engine-sglg.onrender.com)
+[![Live demo](https://img.shields.io/badge/live%20demo-Render-46E3B7?logo=render&logoColor=white)](https://alt-credit-engine-finance-next.onrender.com)
 [![Business case](https://img.shields.io/badge/business%20case-%E2%82%B90%20marginal%20cost%20per%20score-0a7d5a)](docs/finance_next/BUSINESS_CASE.md)
 [![Docs](https://img.shields.io/badge/docs-technical-blue)](docs/finance_next/TECHNICAL.md)
 
 > **Finance Next Hackathon 2026** (FinTech Forge, Proton Solutions) · Financial Inclusion · AI-Powered Finance · Fraud & Risk
 >
-> - **Live prototype:** https://alt-credit-engine-sglg.onrender.com (free tier; the first load after idle can take about a minute)
+> - **Live prototype:** https://alt-credit-engine-finance-next.onrender.com (free tier; the first load after idle can take about a minute)
 > - **Demo video:** _link added once the Finance Next cut is recorded_
 > - **Business case:** [docs/finance_next/BUSINESS_CASE.md](docs/finance_next/BUSINESS_CASE.md) · **Technical documentation:** [docs/finance_next/TECHNICAL.md](docs/finance_next/TECHNICAL.md)
 > - **Simulated in this prototype:** Aadhaar eKYC, DigiLocker, OTP, liveness, the Udyam lookup and the bureau check.
-> - **Live:** LLM business profiling, voice, consent gating, the AES-256-GCM vault, econometrics and glass-box EBM scoring, the integrity gates, the fairness monitor and officer sign-off.
-> - **In development:** a what-if coach that shows a rejected or referred borrower the exact steps to the next band, with the points each one is worth (for example, "pay your next 3 recharges on time: +N points"). The glass-box model is purely additive, so the points are exact, and every path is re-checked against the safety gates. The design is in [section 5.6 of the technical doc](docs/finance_next/TECHNICAL.md#56-what-if-coach-in-development).
+> - **Live:** the what-if coach, LLM business profiling, voice, consent gating, the AES-256-GCM vault, econometrics and glass-box EBM scoring, the integrity gates, the fairness monitor and officer sign-off.
+> - **New for Finance Next: the what-if coach.** A rejected or referred borrower sees the fewest realistic changes that would move them to a better band, with the points each one is worth, in English, Hindi or Bengali. The glass-box model is purely additive, so the points are exact, and every path is re-checked against the safety gates. Details in [section 5.6 of the technical doc](docs/finance_next/TECHNICAL.md#56-what-if-coach).
 
 Alt-Credit Engine scores borrowers in India who have little or no credit history, and keeps their data private while doing it. It takes alternative data (telecom, e-commerce, geolocation, cash flow and a psychometric survey), encrypts it at rest, and turns it into model features. The output is a credit score from 300 to 900 that the EBM explains directly, along with adverse-action reason codes, sub-scores for five facets, risk-based lending terms and fairness monitoring across the portfolio.
 
@@ -62,6 +62,7 @@ AA Consent Gateway → Ingest API → AES-256 Vault → Preprocessing → ml_fea
 | Affordability gate | A lending-policy check after the decision. If the model approves but the requested amount is more than the borrower can service, the outcome becomes REVIEW with an explicit counter-offer. The model's decision, PD, score and the fairness figures don't change; only the outcome the borrower sees does. |
 | Self-report honesty check | Onboarding adds two model features: `business_vintage_years` (0 for individuals) and `turnover_income_consistency`, the ratio of declared to observed monthly income, clipped to [0, 1]. Inflating turnover can only hurt the applicant, because the model rewards consistency with the bank data, whatever the size of the claim. |
 | Cohort-aware imputation | A data source that is missing, or whose consent was revoked, is filled with the median of the borrower's own cohort (the typical applicant) and never with a `0.0` that would count against them. Features that don't apply to a cohort, such as business vintage for a salaried worker, stay at `0.0`. The medians are learned at training time (`models_ai/imputation.py`, `artifacts/imputation_stats.json`), and committed scores didn't change. |
+| What-if coach | For a REVIEW or REJECT result, the fewest realistic changes that would move the borrower to a better band, each with its exact points, on the result page (English, Hindi, Bengali) and in the Score Explainer. It only suggests behaviour a person can change, only as far as a typical peer in their cohort already is, and re-runs every step through the full engine, gates included (`convergence/coach.py`). |
 | Auto-drafted decision letter and officer sign-off | Rejections and reviews get an adverse-action notice in regulator format, drafted deterministically in English, Hindi and Bengali from the model's own reason codes. A loan officer reviews and signs it from the dashboard's review queue, which stamps the officer's identity and the time, and the borrower then reads the signed letter in the app. Approvals are issued automatically. The endpoints are under `/letters`. |
 
 ## Prerequisites

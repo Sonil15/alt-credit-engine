@@ -331,6 +331,31 @@ async def _persist_decision(session: AsyncSession, payload: dict[str, Any]) -> N
     await session.commit()
 
 
+def hidden_features(
+    cohort: str, intake: dict[str, Any] | None, revoked_scopes: list[str] | None
+) -> set[str]:
+    """Features never shown to (or coached for) this borrower.
+
+    Revoked scopes, business features that don't apply, and scopes outside the
+    borrower's cohort. The result page and the what-if coach share this rule, so the
+    coach never mentions data the borrower can't see in their own explanation.
+    """
+    excluded: set[str] = set()
+    for scope in (revoked_scopes or []):
+        excluded.update(SCOPE_TO_FEATURES.get(scope, []))
+    if not business_features_applicable(
+        cohort,
+        intake.get("loan_purpose") if intake else None,
+        has_business_profile=bool(intake.get("has_business_profile")) if intake else False,
+    ):
+        excluded.update(BUSINESS_MODEL_FEATURES)
+    expected_scopes = COHORT_EXPECTED_SCOPES.get(str(cohort), [])
+    for scope_name, scope_features in SCOPE_TO_FEATURES.items():
+        if scope_name not in expected_scopes:
+            excluded.update(scope_features)
+    return excluded
+
+
 def _build_payload(
     *,
     user_id: str,
@@ -433,22 +458,7 @@ def _build_payload(
     # feature belonging to a revoked scope from the driver lists and the lineage trace.
     # Also hide structurally-N/A business features (e.g. "years in business" for a
     # student laptop loan) even though the model may still consume them as 0.
-    revoked_features: set[str] = set()
-    for scope in (revoked_scopes or []):
-        revoked_features.update(SCOPE_TO_FEATURES.get(scope, []))
-    excluded_features = set(revoked_features)
-    if not business_features_applicable(
-        cohort,
-        intake.get("loan_purpose") if intake else None,
-        has_business_profile=bool(intake.get("has_business_profile")) if intake else False,
-    ):
-        excluded_features.update(BUSINESS_MODEL_FEATURES)
-
-    # Exclude features that belong to scopes not applicable to this cohort
-    expected_scopes = COHORT_EXPECTED_SCOPES.get(str(cohort), [])
-    for scope_name, scope_features in SCOPE_TO_FEATURES.items():
-        if scope_name not in expected_scopes:
-            excluded_features.update(scope_features)
+    excluded_features = hidden_features(cohort, intake, revoked_scopes)
 
     visible_contributions = [c for c in contributions if c["feature"] not in excluded_features]
 
@@ -569,6 +579,7 @@ async def score_user(
     pan: str | None = None,
     persist: bool = True,
     feature_overrides: dict[str, float] | None = None,
+    include_coach: bool = False,
 ) -> dict[str, Any]:
     """Compute full credit score payload for a single user, routing through CIBIL gate if set.
 
@@ -798,7 +809,70 @@ async def score_user(
     if persist:
         await _persist_decision(session, result)
         invalidate_portfolio_cache()
+
+    if include_coach:
+        result["coach"] = _coach_for(
+            user_id=str(user_id),
+            user_wide=user_wide,
+            wide=wide,
+            result=result,
+            champion=champion,
+            challengers=challengers,
+            norm_stats=norm_stats,
+            baseline_contrib=baseline_contrib,
+            revoked_scopes=revoked_scopes,
+            intake=intake,
+        )
     return result
+
+
+def _coach_for(
+    *,
+    user_id: str,
+    user_wide: pd.DataFrame,
+    wide: pd.DataFrame,
+    result: dict[str, Any],
+    champion,
+    challengers: dict,
+    norm_stats: dict,
+    baseline_contrib: dict[str, float] | None,
+    revoked_scopes: list[str] | None,
+    intake: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Run the what-if coach for one scored borrower (never persisted)."""
+    from convergence.coach import build_coach
+
+    def rescore(trial_wide: pd.DataFrame) -> dict[str, Any]:
+        trial_pd = safe_float(champion_predict_pd(champion, trial_wide).iloc[0]["probability_of_default"])
+        return _build_payload(
+            user_id=user_id,
+            user_row=trial_wide.iloc[0],
+            feature_row=get_feature_matrix_for_user(trial_wide, user_id),
+            probability_of_default=trial_pd,
+            champion=champion,
+            challengers=challengers,
+            norm_stats=norm_stats,
+            baseline_contrib=baseline_contrib,
+            revoked_scopes=revoked_scopes,
+            intake=intake,
+        )
+
+    cohort = str(result.get("cohort") or "Salaried")
+    if "cohort_code" in wide.columns and "cohort_code" in user_wide.columns:
+        peers = wide[wide["cohort_code"] == user_wide.iloc[0]["cohort_code"]]
+    else:
+        peers = wide
+    try:
+        return build_coach(
+            user_wide=user_wide,
+            base_payload=result,
+            cohort_values=peers,
+            excluded_features=hidden_features(cohort, intake, revoked_scopes),
+            rescore=rescore,
+        )
+    except Exception:  # the coach must never break the score itself
+        logger.exception("What-if coach failed for user %s", user_id)
+        return {"available": False, "reason": "error", "steps": []}
 
 
 _PORTFOLIO_CACHE_TTL_SEC = 120.0

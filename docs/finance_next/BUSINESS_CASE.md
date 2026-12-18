@@ -30,7 +30,7 @@ For each application, the lender gets:
 - plain-language reasons and improvement tips in English, Hindi and Bengali
 - a loan offer the borrower can actually afford, or a counter-offer
 - an audit record a regulator can replay step by step
-- in development: a what-if coach showing a rejected or referred borrower the exact steps, with points, that would move them to the next band
+- a what-if coach showing a rejected or referred borrower the exact steps, with points, that would move them to a better band
 
 ## 3. Customers
 
@@ -98,7 +98,7 @@ The example leaves out other gains:
 - New revenue: thin-file borrowers who would have been turned away outright now get a fair decision.
 - Fewer bad automatic approvals: five safety gates send doubtful cases to a person before any money goes out.
 - Lower compliance cost: the engine produces the reasons, fairness checks and signed notices.
-- Future borrowers (once the what-if coach ships): a rejected applicant leaves with a concrete plan, so the lender keeps them and can re-assess when their data shows the change.
+- Future borrowers: with the what-if coach, a rejected applicant leaves with a concrete plan, so the lender keeps them and can re-assess when their data shows the change.
 
 ## 7. How we differ from a typical alternative-data scorer
 
@@ -108,7 +108,7 @@ The example leaves out other gains:
 | English-only forms | Hindi and Bengali, with voice in and out |
 | missing data treated as bad | missing data treated as typical for the borrower's group |
 | always gives an answer | routes the case to a person when unsure |
-| a rejection ends the conversation | an exact, step-by-step path to approval (in development) |
+| a rejection ends the conversation | an exact, step-by-step path to a better outcome |
 | consent as one checkbox | consent per data source; revoking a source removes it from the score |
 
 ## 8. Go-to-market

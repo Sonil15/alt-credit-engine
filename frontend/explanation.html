@@ -6,6 +6,7 @@
   <title>Alt-Credit: E2E Decision Audit Trail</title>
   <link rel="stylesheet" href="/static/css/global.css?v=1.0.0">
   <link rel="stylesheet" href="/static/css/dashboard.css?v=1.0.0">
+  <script src="/static/coach.js?v=1.0.0"></script>
   <style>
     .explanation-container {
       max-width: 1200px;
@@ -493,6 +494,14 @@
         </div>
       </div>
 
+      <!-- STEP 9: What-if coach -->
+      <div class="step-card">
+        <div class="step-badge">Step 9</div>
+        <h2 class="step-title">What-If Coach: The Path to Approval</h2>
+        <p class="step-description">For a referred or rejected applicant, the coach searches for the fewest realistic changes that would move the case to the next band. It only considers behaviour a person can change (bill timeliness, a balance buffer, spending and cash-flow stability, putting business sales on record), moves each signal only as far as a typical peer in the same cohort already is, and re-runs every candidate through the full engine above, gates included. Because the EBM is purely additive, the points shown are exactly what the model gives. The borrower sees the same steps on their result page, in their language.</p>
+        <div id="step9-coach" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--border-radius-md); padding: 16px; margin-top: 12px;"></div>
+      </div>
+
     </div>
   </div>
 
@@ -861,6 +870,17 @@
         li.style.marginBottom = '6px';
         insightsList.appendChild(li);
       });
+
+      // What-if coach (officer view: English, with the raw feature values)
+      if (window.renderCoach) {
+        const coachBox = document.getElementById('step9-coach');
+        if (gamedMode) {
+          coachBox.innerHTML = '<span style="color:#64748b;font-size:13px;">The coach is not run on a tampered (gamed) profile.</span>';
+          coachBox.style.display = 'block';
+        } else {
+          renderCoach(coachBox, scoreResult.coach, { mode: 'officer', lang: 'en' });
+        }
+      }
 
       // Reason codes Adverse Actions
       const reasonsContainer = document.getElementById('step8-reasons-container');

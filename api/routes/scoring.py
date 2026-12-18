@@ -34,7 +34,7 @@ async def get_my_credit_score(
 ) -> CreditScoreResponse:
     """Return the authenticated borrower's own credit score."""
     try:
-        result = await score_user(db, user_id, pan=pan)
+        result = await score_user(db, user_id, pan=pan, include_coach=True)
         return CreditScoreResponse(**result)
     except FileNotFoundError as exc:
         raise HTTPException(
@@ -173,7 +173,7 @@ async def get_credit_score(
 ) -> CreditScoreResponse:
     """Return alternate credit score, PD, decision, feature drivers, and reason codes."""
     try:
-        result = await score_user(db, user_id, pan=pan)
+        result = await score_user(db, user_id, pan=pan, include_coach=True)
         return CreditScoreResponse(**result)
     except FileNotFoundError as exc:
         raise HTTPException(
@@ -516,7 +516,8 @@ async def get_demo_audit_trail(
     overrides = GAMED_FEATURE_OVERRIDES if gamed else None
     try:
         score_payload = await score_user(
-            db, str(user_uuid), persist=False, feature_overrides=overrides
+            db, str(user_uuid), persist=False, feature_overrides=overrides,
+            include_coach=not gamed,
         )
     except Exception as exc:
         logger.exception(f"Scoring failed for demo user {user_uuid}")

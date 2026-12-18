@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/css/borrower.css?v=1.1.0">
   <script src="/static/translations.js?v=1.0.5"></script>
   <script src="/static/auth.js?v=1.0.0"></script>
+  <script src="/static/coach.js?v=1.0.0"></script>
   <script>
     // Login is mandatory to view a borrower's assessment. Redirect to sign-in
     // before any content renders if there's no session token.
@@ -111,6 +112,8 @@
           <strong data-i18n="borrower-factors-label">Key Factors Affecting Your Score:</strong> 
           <ul id="insights-list" style="margin-top: 8px; padding-left: 16px;"></ul>
         </div>
+
+        <div id="coach-box" style="display:none; margin-bottom: 24px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 18px;"></div>
         
         <div id="rights-notice" class="reason-box" style="display:none; background: #f8fafc; border-color: #cbd5e1; color: #475569; font-size: 13px; margin-bottom: 24px;">
           <strong style="color:#0f172a;" data-i18n="borrower-rights-title">Your Rights & Fair Practice Rules:</strong><br>
@@ -409,6 +412,8 @@
         });
         document.getElementById('reason-box').style.display = 'block';
       }
+
+      if (window.renderCoach) renderCoach(document.getElementById('coach-box'), d.coach, { mode: 'borrower', lang });
 
       document.getElementById('privacy-link').href = '/consent?user_id=' + encodeURIComponent(d.user_id);
       document.getElementById('privacy-action').href = '/consent?user_id=' + encodeURIComponent(d.user_id);

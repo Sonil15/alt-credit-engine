@@ -52,11 +52,11 @@ Borrower UI (EN/HI/BN)                     Officer UI
 | `preprocessing/` | one cleaner per data source (telecom, e-commerce, geo, cash flow, survey), each producing features |
 | `models_econometric/` | the error-correction model (resilience coefficient) and the ADF stationarity test |
 | `models_ai/` | the EBM champion, CatBoost and logistic challengers, conformal prediction, the out-of-distribution gate, imputation, temperature scaling, training |
-| `convergence/` | score engine, scorecard, panel and cutoffs, facets, reason codes, lending and affordability, fairness, decision letters |
+| `convergence/` | score engine, scorecard, panel and cutoffs, facets, reason codes, lending and affordability, fairness, decision letters, what-if coach |
 | `psychometric/` | the item bank (11 items: 10 forced-choice, 1 open-ended), session flow and scoring |
 | `speech/` | the speech provider layer (Sarvam first, then Gemini, then the browser) |
 | `frontend/` | HTML, CSS and JS pages for borrowers and officers, plus translations |
-| `tests/` | 126 automated tests (pytest) |
+| `tests/` | 135 automated tests (pytest) |
 
 ## 3. Tech stack
 
@@ -134,30 +134,39 @@ mean of 661 (standard deviation 132), and none sit at 900.
 
 [TODO: calibration plot]
 
-### 5.6 What-if coach (in development)
-We're building this for Finance Next, and this section describes the design. [TODO:
-update with measured results once it ships]
+### 5.6 What-if coach
+A borrower who gets REVIEW or REJECT sees the fewest realistic changes that would move
+them to a better band, each with the points it's worth. For example, one demo gig worker
+at 651 (REVIEW) is told to keep the money going in and out of their account steadier
+(+43 points, to 694) and to keep online spending steadier (+39, to 733), which together
+reach APPROVE. Code: `convergence/coach.py`, called from `score_user(include_coach=True)`.
 
-The coach turns generic tips into an exact path to the next band, for example: "pay your
-next 3 recharges on time, +N points; keep a small buffer for 2 months, +M points; do both
-and you reach APPROVE."
-
-The numbers can be exact because the champion is purely additive (`interactions=0`, one
-term per feature). Changing one feature changes one term, and the coach re-runs the real
-model to get each number.
+The numbers are exact because the champion is purely additive (`interactions=0`, one
+term per feature). The coach never estimates: it re-runs the real pipeline (champion,
+challengers, conformal, out-of-distribution and affordability gates, red-flag rules) on
+the adjusted feature vector and reports what the engine returns.
 
 How it picks suggestions:
-- It only considers features a person can change: bill timeliness, balance buffer (resilience), spending and cash-flow stability, payment promptness. It never suggests changing fixed traits (business vintage, cohort, protected attributes) or psychometric answers.
-- Each step moves one feature in its risk-safe direction (the same direction as its monotonic constraint) to the median of the borrower's own cohort, so no step asks for more than a typical peer already shows.
-- A greedy search over these features finds the fewest steps that reach the next band (REJECT to REVIEW, or REVIEW to APPROVE at 720). The feature set is small, so this takes milliseconds on CPU.
-- Every path is re-scored through all five safety gates. If a gate such as affordability would still send the case to review, the coach says so and doesn't promise approval.
+- It only considers behaviour a person can change: bill and recharge timeliness, missed payments, a balance buffer, saving over time, spending and cash-flow stability, spreading spending across the month, paying small dues and utilities regularly, and putting real business activity on record (UPI QR sales, recorded input purchases, e-NAM mandi sales). It never suggests changing income, fixed traits (business vintage, cohort, protected attributes) or psychometric answers.
+- It skips any feature the borrower didn't share (missing or revoked) and any feature their result page doesn't show for their cohort, using the same rule as the explanation.
+- Each step moves one feature in its risk-safe direction (the direction of its monotonic constraint) to the median of the borrower's own cohort. If that can't improve the outcome, it retries at the "strong peer" level (the better 25% boundary) and tells the borrower so.
+- A greedy search picks, at each step, the change that most improves the outcome and then the score, for at most 4 steps, and stops once APPROVE is reached. It takes 0.1 to 0.3 seconds per borrower on CPU.
+- Every step is re-scored through all the gates. If a gate such as affordability would still send the case to review, the coach names the gate and doesn't promise approval. A step that clears a hard policy rule (for example the salaried missed-payments veto) is labelled as lifting the rule, not as ordinary points.
 
-Borrowers will see the coach on their result page (in English, Hindi or Bengali, after the
-reasons). Officers will see the same paths in the Score Explainer for REVIEW cases.
+Borrowers see the coach on their result page in English, Hindi or Bengali. Officers see
+the same steps, with the raw feature values, as step 9 of the Score Explainer.
 
-Planned tests check that suggested steps never move a feature against its monotonic
-constraint, that the points shown for each step equal the score difference on re-scoring,
-and that no suggestion touches a fixed or psychometric feature.
+Results on the 100-borrower demo portfolio (65 not approved): 4 get a path to APPROVE,
+5 more move from REJECT to REVIEW, 41 gain points but stay in their band, and 15 get no
+suggestion because they're already at their peers' level on everything they can change,
+or shared no data they could change. The coach is meant to be honest about this: moving
+a few behaviours to peer level rarely turns a weak file into an approval.
+
+Tests (`tests/test_coach.py`): suggestions only use actionable features, always move in
+the risk-safe direction and stay within the peer level; points add up to the final score;
+missing and hidden features are never suggested; approved borrowers get no coach; and on
+the real engine, applying the suggested changes through the public scoring path gives
+exactly the score and outcome the coach promised.
 
 ## 6. Fraud and abuse controls
 
@@ -198,7 +207,7 @@ Endpoints" section has the full endpoint table.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 USE_SQLITE=true uvicorn api.main:app --port 8000      # self-seeds demo data
-python -m pytest tests/ -q                            # 126 tests
+python -m pytest tests/ -q                            # 135 tests
 ```
 
 Deployment uses the Render blueprint in `render.yaml` (Docker, SQLite, self-seeding, with
@@ -223,7 +232,7 @@ been verified end to end.
 | consent state held in process memory | move it to the database |
 | one global out-of-distribution model | one model per cohort |
 | Postgres compose path unverified | fix it and load test |
-| what-if coach not finished | in development for Finance Next (section 5.6) |
+| the coach's steps are set at peer level from synthetic data | re-derive peer levels and step sizes from pilot data |
 
 ## 13. Team
 
