@@ -210,17 +210,18 @@ the old anchor. Fix, in two parts: (1) the synthetic applicant pool is drawn as 
 (Beta(2.4, 1.9)) with the base default rate re-anchored to ~12% so the portfolio
 matches the scorecard's 10:1-at-600 assumption instead of sitting ~25% and dragging
 every score onto the REVIEW floor; (2) the score thresholds in `convergence/panel.py`
-are `APPROVE_SCORE = 700` and `REVIEW_SCORE = 560` - auto-approval reserved for the
-clearly-safe (PD ~2.5%), the borderline-good routed to human review. The agreement
+are `APPROVE_SCORE = 720` and `REVIEW_SCORE = 560` - auto-approval reserved for the
+clearly-safe (PD ≤ 1.86%), the borderline-good routed to human review. (The approve
+cutoff was raised from 700 to 720 in 2026-08; the split below was re-measured at 720.) The agreement
 gate was also made consistent: it demotes an approval only on a hard APPROVE-vs-
 REJECT conflict, not on adjacent-band scatter (a challenger one band lower is noise,
 not a veto - the old unanimity rule collapsed the approve rate). Result on the
-current 100-user portfolio (2026-07 dataset):
+current 100-user portfolio (fresh self-seeded database, measured 2026-12-18 at the 720 cutoff):
 
 | Decision | Share |
 |---|---|
-| APPROVE | 51% |
-| REVIEW | 31% |
+| APPROVE | 35% |
+| REVIEW | 47% |
 | REJECT | 18% |
 
 Average score ~661, full 300–850 range, sd ~132 (left-tail feature widening pushes the

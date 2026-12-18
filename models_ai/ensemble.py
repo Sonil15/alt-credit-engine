@@ -20,7 +20,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from convergence.panel import decision_thresholds, pd_cutoff_for_score
+from convergence.panel import decision_thresholds_with_pd
 from core.feature_store import fetch_features_wide
 from core.seeds import CATBOOST_RANDOM_SEED
 from models_ai.catboost_model import extract_labels, save_model as save_catboost, train_catboost
@@ -163,11 +163,7 @@ async def train_all_from_db(session: AsyncSession) -> dict[str, Any]:
         "cv_metrics": cv_metrics,
         "challenger_metrics": challenger_metrics,
         "scorecard": {"range": [300, 900], "base_score": 600, "base_odds": 50, "pdo": 50},
-        "decision_thresholds": {
-            **decision_thresholds(),
-            "approve_pd_max": round(pd_cutoff_for_score(decision_thresholds()["approve_score"]), 4),
-            "review_pd_max": round(pd_cutoff_for_score(decision_thresholds()["review_score"]), 4),
-        },
+        "decision_thresholds": decision_thresholds_with_pd(),
         "conformal": conformal_calibration,
         "ood": {k: v for k, v in ood_calibration.items() if k not in ("mean", "precision")},
         "temperatures": temperatures,

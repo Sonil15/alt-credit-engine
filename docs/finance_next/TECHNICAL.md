@@ -1,16 +1,22 @@
-# Technical Documentation: Alt-Credit Engine
+# Technical documentation: Alt-Credit Engine
 
-> DRAFT for Finance Next Hackathon 2026 (Stage 3 deliverable). Structure and facts are
-> final-ish; wording will be rewritten later. **[VERIFY]** marks numbers to re-check on
-> the final build. **[TODO]** marks content still to add.
+> Draft for Finance Next Hackathon 2026 (the Stage 3 deliverable). [VERIFY] marks numbers
+> to re-check on the final build, and [TODO] marks content still to add.
 
 ## 1. Overview
 
-- what: a credit decisioning engine for thin-file borrowers (no bureau score)
-- input: borrower intent + consented alternative data + a short psychometric assessment
-- output: 300–900 score, probability of default (PD), decision (APPROVE / REVIEW / REJECT), reasons, loan offer, audit record
-- users: borrower (web journey in EN/HI/BN), loan officer (dashboard), auditor (Score Explainer, model card)
-- status: working prototype on synthetic data; identity and bureau integrations simulated (section 11)
+Alt-Credit Engine makes credit decisions for borrowers who have no bureau score. It takes
+the borrower's intent (what they need and why), the alternative data they consent to
+share, and a short psychometric assessment. It returns a score from 300 to 900, a
+probability of default (PD), a decision (APPROVE, REVIEW or REJECT), reasons, a loan offer
+and an audit record.
+
+There are three kinds of user. Borrowers go through a web journey in English, Hindi or
+Bengali. Loan officers work from a dashboard. Auditors use the Score Explainer and the
+model card.
+
+This is a working prototype on synthetic data. The identity and bureau integrations are
+simulated (section 11).
 
 ## 2. Architecture
 
@@ -39,71 +45,78 @@ Borrower UI (EN/HI/BN)                     Officer UI
 ```
 
 ### Code map
-| Folder | Responsibility |
+| Folder | What it holds |
 |---|---|
-| `api/` | FastAPI app and routes: auth, consent, ingestion, intake, assessment, scoring, letters, speech, frontend pages |
-| `core/` | config, database, auth, security (AES vault), rate limiting, bureau mock, business profiler (LLM + fallback), seeding |
-| `preprocessing/` | cleaners per data source (telecom, e-commerce, geo, cash flow, survey) → features |
-| `models_econometric/` | error-correction model (resilience coefficient), ADF stationarity |
-| `models_ai/` | EBM champion, CatBoost + logistic challengers, conformal, out-of-distribution gate, imputation, temperature scaling, training |
-| `convergence/` | score engine, scorecard, panel/cutoffs, facets, reason codes, lending + affordability, fairness, decision letters |
-| `psychometric/` | item bank (11 items: 10 forced-choice, 1 open-ended), session flow, scoring |
-| `speech/` | speech provider layer (Sarvam primary, Gemini fallback, browser fallback) |
-| `frontend/` | HTML/CSS/JS pages (borrower + officer), i18n |
+| `api/` | the FastAPI app and its routes: auth, consent, ingestion, intake, assessment, scoring, letters, speech, frontend pages |
+| `core/` | config, database, auth, security (the AES vault), rate limiting, the bureau mock, the business profiler (LLM plus fallback), seeding |
+| `preprocessing/` | one cleaner per data source (telecom, e-commerce, geo, cash flow, survey), each producing features |
+| `models_econometric/` | the error-correction model (resilience coefficient) and the ADF stationarity test |
+| `models_ai/` | the EBM champion, CatBoost and logistic challengers, conformal prediction, the out-of-distribution gate, imputation, temperature scaling, training |
+| `convergence/` | score engine, scorecard, panel and cutoffs, facets, reason codes, lending and affordability, fairness, decision letters |
+| `psychometric/` | the item bank (11 items: 10 forced-choice, 1 open-ended), session flow and scoring |
+| `speech/` | the speech provider layer (Sarvam first, then Gemini, then the browser) |
+| `frontend/` | HTML, CSS and JS pages for borrowers and officers, plus translations |
 | `tests/` | 126 automated tests (pytest) |
 
 ## 3. Tech stack
 
 | Layer | Choice | Why |
 |---|---|---|
-| API | Python 3.11, FastAPI, SQLAlchemy (async) | typed, fast, auto-generated API docs at `/docs` |
-| Storage | SQLite (demo), Postgres (production path) | zero-setup demo; same models on Postgres |
-| ML | interpret (EBM), CatBoost, scikit-learn | glass-box champion, structurally different challengers |
-| Econometrics | statsmodels | ECM + ADF on monthly cash-flow series |
-| LLM | Groq (`qwen/qwen3.8-27b`) + deterministic fallback | cheap, fast; never a single point of failure |
-| Speech | Sarvam STT/TTS (`bulbul:v3`) + Gemini + browser Web Speech | real Hindi/Bengali voices; free fallback |
+| API | Python 3.11, FastAPI, SQLAlchemy (async) | typed and fast, with API docs generated at `/docs` |
+| Storage | SQLite (demo), Postgres (production path) | the demo needs no setup, and the same models run on Postgres |
+| ML | interpret (EBM), CatBoost, scikit-learn | a glass-box champion and challengers built differently from it |
+| Econometrics | statsmodels | ECM and ADF on monthly cash-flow series |
+| LLM | Groq (`qwen/qwen3.8-27b`) plus a deterministic fallback | cheap and fast, and the app keeps working if it's down |
+| Speech | Sarvam STT/TTS (`bulbul:v3`), Gemini, browser Web Speech | real Hindi and Bengali voices, with a free fallback |
 | Frontend | vanilla HTML/CSS/JS, Jinja2 | light pages for budget phones |
 | Deploy | Docker on Render (free tier) | one blueprint (`render.yaml`) |
-| CI | GitHub Actions (`.github/workflows/ci.yml`) | runs the test suite on push |
+| CI | GitHub Actions (`.github/workflows/ci.yml`) | runs the test suite on every push |
 
-## 4. Data flow (one application)
+## 4. Data flow for one application
 
-1. **identity**: Aadhaar OTP + liveness + DigiLocker (simulated) → account; registration rate limited
-2. **bureau routing** (simulated): CIBIL ≥ 750 fast-track approve; < 600 reject; thin file or 600–749 → this engine
-3. **intent**: category, purpose, amount; business owners describe their business in free text → LLM extracts fields → borrower confirms each field
-4. **consent**: per-source scopes (telecom, e-commerce, geo, cash flow, sub-sources); unticked scopes are revoked at grant time
-5. **ingestion**: raw payloads encrypted (AES-256-GCM) into the vault
-6. **assessment**: 11 questions, voice or text, EN/HI/BN; open-ended answer scored by LLM with confidence routing, deterministic fallback otherwise
-7. **features**: cleaners + econometrics → 42 features (README lists all) **[VERIFY count vs model card]**
-8. **scoring + gates** (section 5)
-9. **output**: score, decision, reasons, offer, letter; stored in `score_decisions`
+1. Identity: Aadhaar OTP, liveness and DigiLocker (all simulated) create the account. Registration is rate limited.
+2. Bureau routing (simulated): a CIBIL score of 750 or more is fast-tracked to approval and one below 600 is rejected. Thin files and scores from 600 to 749 come to this engine.
+3. Intent: the borrower picks a category, purpose and amount. Business owners describe their business in free text, an LLM extracts the fields, and the borrower confirms each one.
+4. Consent: the borrower chooses scopes per source (telecom, e-commerce, geo, cash flow and their sub-sources). Any scope left unticked is revoked when consent is granted.
+5. Ingestion: raw payloads are encrypted with AES-256-GCM and stored in the vault.
+6. Assessment: 11 questions, answered by voice or text, in English, Hindi or Bengali. An LLM scores the open-ended answer when it's confident; otherwise a deterministic scorer does.
+7. Features: the cleaners and econometric models produce 42 features (the README lists them all). [VERIFY the count against the model card]
+8. Scoring and safety gates (section 5).
+9. Output: score, decision, reasons, offer and letter, stored in `score_decisions`.
 
 ## 5. Model and decision logic
 
 ### 5.1 Champion: Explainable Boosting Machine (EBM)
-- additive model: score = base + Σ feature points (reconciles exactly on screen)
-- monotonic constraints on risk-direction features (e.g. missed payments can only hurt or be neutral)
-- prior correction to the population default rate + temperature scaling for calibrated PDs
-- explanations re-centred on the typical applicant (so reasons show real negatives, not an all-green list)
+The EBM is additive: the score is a base value plus one set of points per feature, and
+the on-screen breakdown adds up to the score exactly. Features with a known risk direction
+carry monotonic constraints, so missed payments, for example, can only lower the score or
+leave it unchanged. We correct the model's prior to the population default rate and apply
+temperature scaling so the PDs are calibrated. Explanations are measured against the
+typical applicant, so the reasons show a borrower's real weak points along with the
+strong ones.
 
 ### 5.2 Scorecard and cutoffs
-- 300–900 PDO scorecard, base score 600, PDO 50
-- APPROVE ≥ 720, REVIEW ≥ 560, REJECT < 560 (`convergence/panel.py`) **[VERIFY: model card artifact still lists 700; retrain or align]**
+The scorecard runs from 300 to 900, with a base score of 600 and 50 points to double the
+odds (PDO). A score of 720 or more is APPROVE, 560 to 719 is REVIEW, and below 560 is
+REJECT (`convergence/panel.py`). An approval needs a PD of 1.86% or lower. The `/score/model/card`
+endpoint reports these cutoffs straight from the code, so the card can't drift from the engine.
 
 ### 5.3 Safety gates (any one can turn APPROVE into REVIEW)
 | Gate | Trigger | Method |
 |---|---|---|
-| 1. data confidence | < 60% of expected facets backed by real data | cohort-aware sufficiency score |
-| 2. panel agreement | a challenger would REJECT what the champion APPROVES | CatBoost + logistic challengers |
-| 3. conformal abstention | champion can't commit at 90% confidence | split conformal, α = 0.10 |
-| 4. out-of-distribution | joint feature profile far from training data | Mahalanobis distance, shrunk covariance, 99th-percentile threshold |
-| 5. affordability | requested amount > serviceable amount | FOIR-based cap, cohort-aware cash multiplier; counter-offer shown |
+| 1. data confidence | under 60% of expected facets backed by real data | cohort-aware sufficiency score |
+| 2. panel agreement | a challenger would REJECT what the champion APPROVES | CatBoost and logistic challengers |
+| 3. conformal abstention | the champion can't commit at 90% confidence | split conformal, α = 0.10 |
+| 4. out-of-distribution | the joint feature profile is far from anything in training | Mahalanobis distance, shrunk covariance, 99th-percentile threshold |
+| 5. affordability | requested amount is more than the borrower can service | FOIR-based cap with a cohort-aware cash multiplier; a counter-offer is shown |
 
-Plus hard red flags before scoring (e.g. high transience AND zero income → reject).
+Before scoring, a few hard red flags reject outright. One example: high transience
+combined with zero income.
 
 ### 5.4 Missing data
-- missing or revoked source → median of the borrower's own cohort (not zero)
-- structurally not-applicable features (e.g. business vintage for a salaried worker) → neutral 0
+When a source is missing or the borrower has revoked it, the engine fills its features
+with the median of the borrower's own cohort, never with zero. Features that don't apply
+to a borrower, such as business vintage for a salaried worker, are set to a neutral 0.
 
 ### 5.5 Metrics (synthetic data, 100 borrowers)
 | Metric | EBM | CatBoost | Logistic |
@@ -111,52 +124,73 @@ Plus hard red flags before scoring (e.g. high transience AND zero income → rej
 | holdout AUC (20 rows) | 0.611 | 0.417 | 0.667 |
 | 5-fold CV AUC | 0.721 ± 0.199 | | |
 
-- source: `models_ai/artifacts/model_card.json`, live at `/score/model/card`
-- read as "the pipeline works", not real-world accuracy; real accuracy needs repayment data (pilot)
-- [TODO: calibration plot, approve/review/reject split at current cutoffs]
+The figures come from `models_ai/artifacts/model_card.json` and are served live at
+`/score/model/card`. They show the pipeline works end to end. Real-world accuracy can only
+be measured on repayment data from a pilot.
+
+On a freshly seeded portfolio (the same 100 borrowers the live demo shows), the split at
+these cutoffs is 35% approve, 47% review and 18% reject. Scores run from 300 to 850 with a
+mean of 661 (standard deviation 132), and none sit at 900.
+
+[TODO: calibration plot]
 
 ### 5.6 What-if coach (in development)
-Status: being built for Finance Next; this section describes the design. **[TODO: update with measured results once it ships]**
+We're building this for Finance Next, and this section describes the design. [TODO:
+update with measured results once it ships]
 
-- goal: turn generic tips into an exact path to the next band, e.g. "pay your next 3 recharges on time → +N points; keep a small buffer for 2 months → +M points; together → APPROVE"
-- why it can be exact: the champion is purely additive (`interactions=0`, one term per feature), so changing one feature changes one term; the coach re-runs the real model rather than estimating
-- candidate changes: actionable features only (bill timeliness, balance buffer / resilience, spending and cash-flow stability, payment promptness); never fixed traits (business vintage, cohort, protected attributes) and never psychometric answers
-- step size: move a feature, in its risk-safe direction only (the same direction as its monotonic constraint), to the borrower's own cohort median; no step beyond what a typical peer already shows
-- search: greedy over the candidate set for the fewest steps that reach the next band (REJECT → REVIEW, REVIEW → APPROVE at 720); small feature set, so it runs in milliseconds on CPU
-- gate check: each path is re-scored through all five safety gates; if a gate (e.g. affordability) would still route to review, the coach says so instead of promising approval
-- surfaces: borrower result page (EN/HI/BN, after the reasons) and the officer's Score Explainer for REVIEW cases
-- planned tests: suggested steps never cross a monotonic constraint the wrong way; points per step equal the score difference on re-scoring; no suggestion touches non-actionable or psychometric features
+The coach turns generic tips into an exact path to the next band, for example: "pay your
+next 3 recharges on time, +N points; keep a small buffer for 2 months, +M points; do both
+and you reach APPROVE."
+
+The numbers can be exact because the champion is purely additive (`interactions=0`, one
+term per feature). Changing one feature changes one term, and the coach re-runs the real
+model to get each number.
+
+How it picks suggestions:
+- It only considers features a person can change: bill timeliness, balance buffer (resilience), spending and cash-flow stability, payment promptness. It never suggests changing fixed traits (business vintage, cohort, protected attributes) or psychometric answers.
+- Each step moves one feature in its risk-safe direction (the same direction as its monotonic constraint) to the median of the borrower's own cohort, so no step asks for more than a typical peer already shows.
+- A greedy search over these features finds the fewest steps that reach the next band (REJECT to REVIEW, or REVIEW to APPROVE at 720). The feature set is small, so this takes milliseconds on CPU.
+- Every path is re-scored through all five safety gates. If a gate such as affordability would still send the case to review, the coach says so and doesn't promise approval.
+
+Borrowers will see the coach on their result page (in English, Hindi or Bengali, after the
+reasons). Officers will see the same paths in the Score Explainer for REVIEW cases.
+
+Planned tests check that suggested steps never move a feature against its monotonic
+constraint, that the points shown for each step equal the score difference on re-scoring,
+and that no suggestion touches a fixed or psychometric feature.
 
 ## 6. Fraud and abuse controls
 
-- out-of-distribution gate (gamed profiles) — demo: "Simulate gamed applicant" on the Score Explainer
-- Udyam reuse check: one business registration can back only one identity (HTTP 400 on reuse)
-- application throttle: 1 assessment per borrower per 30 days (HTTP 429 with re-apply date)
-- registration rate limit (3 per minute per IP) + visual CAPTCHA
-- liveness / face match at eKYC (simulated)
-- self-reported turnover cross-checked against bank inflows, adjusted for cash-heavy cohorts
+- The out-of-distribution gate catches gamed profiles. To see it, use "Simulate gamed applicant" on the Score Explainer.
+- One Udyam business registration can back only one identity; reuse returns HTTP 400.
+- A borrower can take one assessment every 30 days; a second attempt returns HTTP 429 with the date they can re-apply.
+- Registration is limited to 3 per minute per IP and has a visual CAPTCHA.
+- eKYC includes liveness and face match (simulated).
+- Self-reported turnover is cross-checked against bank inflows, with an allowance for cohorts that deal mostly in cash.
 
 ## 7. Security and privacy
 
-- passwords: PBKDF2 with per-account salt; revocable bearer tokens
-- officer endpoints: API key; borrowers can read only their own record
-- raw payloads: AES-256-GCM at rest; models read derived features, not raw PII
-- consent: per-scope, revocable; revoked sources masked from model input and explanations
-- erasure: deletes vault, features and series; keeps anonymised decision record for audit
-- protected attributes (gender, social category, geography): self-declared, optional, used only for fairness monitoring, never as model input
-- secrets via environment variables (`.env.example`); [TODO: move the demo AES key out of `render.yaml` before production]
+- Passwords are hashed with PBKDF2 and a per-account salt. Login issues revocable bearer tokens.
+- Officer endpoints need an API key. Borrowers can read only their own record.
+- Raw payloads are encrypted at rest with AES-256-GCM. The models read derived features and never see raw personal data.
+- Consent is per scope and revocable. Revoked sources are masked from both the model's input and the explanations.
+- Erasure deletes the vault entries, features and series, and keeps an anonymised decision record for audit.
+- Protected attributes (gender, social category, geography) are self-declared and optional. They're used only for fairness monitoring and never as model input.
+- Secrets come from environment variables (`.env.example`). On Render, the vault key is entered when the service is created (`sync: false` in `render.yaml`) and is never stored in the repo.
 
 ## 8. Fairness
 
-- approval-rate parity per group, 80% rule, on gender / geography / social category
-- "insufficient data" shown instead of a false pass when a group has no approvals
-- `convergence/fairness.py`, dashboard Fairness Monitor
+The fairness monitor compares approval rates across gender, geography and social
+category groups against the 80% rule. When a group has no approvals, it shows
+"insufficient data" so the check can't pass by default. The code is in
+`convergence/fairness.py`, and the results appear in the dashboard's Fairness Monitor.
 
 ## 9. API reference
 
-- interactive docs: `/docs` (Swagger) on any running instance
-- endpoint table: README "API Endpoints"
-- [TODO: 3 example requests/responses: register, submit intake, get score]
+Any running instance serves interactive Swagger docs at `/docs`. The README's "API
+Endpoints" section has the full endpoint table.
+
+[TODO: 3 example requests and responses: register, submit intake, get score]
 
 ## 10. Running, testing, deploying
 
@@ -166,27 +200,31 @@ pip install -r requirements.txt
 USE_SQLITE=true uvicorn api.main:app --port 8000      # self-seeds demo data
 python -m pytest tests/ -q                            # 126 tests
 ```
-- deploy: Render blueprint `render.yaml` (Docker, SQLite, self-seeding, health check `/health`)
-- Postgres via `docker-compose.yml` (not yet verified end to end)
+
+Deployment uses the Render blueprint in `render.yaml` (Docker, SQLite, self-seeding, with
+a health check at `/health`). A Postgres setup exists in `docker-compose.yml` but hasn't
+been verified end to end.
 
 ## 11. Simulated vs live
 
 | Live | Simulated |
 |---|---|
 | scoring pipeline, all gates, econometrics | Aadhaar eKYC / OTP (`123456`), DigiLocker |
-| LLM profiling + answer scoring (+ fallbacks) | liveness / face match |
-| speech in/out | CIBIL bureau check |
+| LLM profiling and answer scoring, with fallbacks | liveness / face match |
+| speech in and out | CIBIL bureau check |
 | consent gating, vault, erasure | Udyam registry lookup |
-| fairness monitor, letters + officer sign-off | alternative-data feeds (synthetic borrowers) |
+| fairness monitor, letters and officer sign-off | alternative-data feeds (synthetic borrowers) |
 
 ## 12. Known limitations and next steps
 
-- synthetic data only → shadow pilot + retrain on real repayment outcomes
-- consent state held in process memory → move to the database
-- one global out-of-distribution model → per-cohort models
-- Postgres compose path unverified → fix + load test
-- what-if coach (section 5.6): in development for Finance Next
+| Limitation | Next step |
+|---|---|
+| synthetic data only | shadow pilot, then retrain on real repayment outcomes |
+| consent state held in process memory | move it to the database |
+| one global out-of-distribution model | one model per cohort |
+| Postgres compose path unverified | fix it and load test |
+| what-if coach not finished | in development for Finance Next (section 5.6) |
 
 ## 13. Team
 
-- [TODO: names, roles, contact]
+[TODO: names, roles, contact]

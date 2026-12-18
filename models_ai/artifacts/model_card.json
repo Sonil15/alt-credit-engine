@@ -156,9 +156,9 @@
     "pdo": 50
   },
   "decision_thresholds": {
-    "approve_score": 700,
+    "approve_score": 720,
     "review_score": 560,
-    "approve_pd_max": 0.0244,
+    "approve_pd_max": 0.0186,
     "review_pd_max": 0.1483
   },
   "conformal": {

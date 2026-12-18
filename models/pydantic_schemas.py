@@ -405,6 +405,7 @@ class ModelCardResponse(BaseModel):
     metrics: dict[str, Any] = {}
     cv_metrics: dict[str, Any] = {}
     feature_columns: list[str] = []
+    decision_thresholds: dict[str, float] = {}
 
 
 class LiveLocationRequest(BaseModel):

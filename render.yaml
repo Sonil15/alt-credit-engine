@@ -1,7 +1,8 @@
 services:
   - type: web
-    name: alt-credit-engine
+    name: alt-credit-engine-finance-next
     runtime: docker
+    branch: finance-next-2026
     plan: free
     healthCheckPath: /health
     envVars:
@@ -11,8 +12,9 @@ services:
         value: "true"
       - key: SIMULATE_ALL_FACETS
         value: "true"
+      # 64-char hex (openssl rand -hex 32). Render asks for it when the service is created.
       - key: AES_SECRET_KEY
-        value: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        sync: false
       - key: SPEECH_STT_PROVIDER
         value: "none"
       - key: CORS_ORIGINS

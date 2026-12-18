@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from convergence.feature_meta import FEATURE_META
+from convergence.panel import decision_thresholds_with_pd
 from convergence.scorecard import ebm_to_points
 from convergence.score_engine import portfolio_summary, score_all_users, score_user
 from core.auth import get_session_user_id, require_api_key, require_own_session
@@ -90,6 +91,8 @@ async def get_model_card_endpoint() -> ModelCardResponse:
         metrics=card.get("metrics", {}),
         cv_metrics=card.get("cv_metrics", {}),
         feature_columns=card.get("feature_columns", []),
+        # Cutoffs come from the code, not the artifact, so the card can't go stale.
+        decision_thresholds=decision_thresholds_with_pd(),
     )
 
 

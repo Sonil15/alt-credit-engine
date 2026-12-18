@@ -23,9 +23,9 @@ from convergence.scorecard import pd_to_credit_score
 # Tuned to the honestly-calibrated + temperature-scaled EBM champion: prior
 # correction recenters PDs on the real base rate and temperature scaling spreads
 # them across the band (calibrated PDs run ~1-14%, scores ~560-810). Against that
-# spread, 700/560 yields a ~50/30/20 approve/review/reject split: auto-approval is
-# deliberately reserved for the clearly-safe (PD ~2.5% or lower), the borderline-
-# good (score 560-699) get a human look rather than an instant lend, and only the
+# spread, 720/560 reserves auto-approval for the clearly-safe (PD ~2% or lower; the
+# live split is reported on the model card and PITCH.md), the borderline-good
+# (score 560-719) get a human look rather than an instant lend, and only the
 # genuinely weak are rejected -- instead of piling the whole portfolio into one
 # band. The agreement gate demotes an approval to
 # review only on a hard APPROVE-vs-REJECT conflict, not on adjacent-band scatter,
@@ -38,6 +38,15 @@ REVIEW_SCORE = 560
 def decision_thresholds() -> dict[str, int]:
     """Expose score cutoffs for APIs, model cards, and the dashboard."""
     return {"approve_score": APPROVE_SCORE, "review_score": REVIEW_SCORE}
+
+
+def decision_thresholds_with_pd() -> dict[str, float]:
+    """Score cutoffs plus the PD each one corresponds to on the scorecard."""
+    return {
+        **decision_thresholds(),
+        "approve_pd_max": round(pd_cutoff_for_score(APPROVE_SCORE), 4),
+        "review_pd_max": round(pd_cutoff_for_score(REVIEW_SCORE), 4),
+    }
 
 
 def pd_cutoff_for_score(score: int) -> float:
