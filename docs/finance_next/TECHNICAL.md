@@ -115,6 +115,18 @@ Plus hard red flags before scoring (e.g. high transience AND zero income → rej
 - read as "the pipeline works", not real-world accuracy; real accuracy needs repayment data (pilot)
 - [TODO: calibration plot, approve/review/reject split at current cutoffs]
 
+### 5.6 What-if coach (in development)
+Status: being built for Finance Next; this section describes the design. **[TODO: update with measured results once it ships]**
+
+- goal: turn generic tips into an exact path to the next band, e.g. "pay your next 3 recharges on time → +N points; keep a small buffer for 2 months → +M points; together → APPROVE"
+- why it can be exact: the champion is purely additive (`interactions=0`, one term per feature), so changing one feature changes one term; the coach re-runs the real model rather than estimating
+- candidate changes: actionable features only (bill timeliness, balance buffer / resilience, spending and cash-flow stability, payment promptness); never fixed traits (business vintage, cohort, protected attributes) and never psychometric answers
+- step size: move a feature, in its risk-safe direction only (the same direction as its monotonic constraint), to the borrower's own cohort median; no step beyond what a typical peer already shows
+- search: greedy over the candidate set for the fewest steps that reach the next band (REJECT → REVIEW, REVIEW → APPROVE at 720); small feature set, so it runs in milliseconds on CPU
+- gate check: each path is re-scored through all five safety gates; if a gate (e.g. affordability) would still route to review, the coach says so instead of promising approval
+- surfaces: borrower result page (EN/HI/BN, after the reasons) and the officer's Score Explainer for REVIEW cases
+- planned tests: suggested steps never cross a monotonic constraint the wrong way; points per step equal the score difference on re-scoring; no suggestion touches non-actionable or psychometric features
+
 ## 6. Fraud and abuse controls
 
 - out-of-distribution gate (gamed profiles) — demo: "Simulate gamed applicant" on the Score Explainer
@@ -173,7 +185,7 @@ python -m pytest tests/ -q                            # 126 tests
 - consent state held in process memory → move to the database
 - one global out-of-distribution model → per-cohort models
 - Postgres compose path unverified → fix + load test
-- [TODO] what-if coach ("pay 2 bills on time → +N points"), if built for Stage 3
+- what-if coach (section 5.6): in development for Finance Next
 
 ## 13. Team
 

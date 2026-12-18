@@ -16,6 +16,7 @@
 > - **Demo video:** _link added once the Finance Next cut is recorded_
 > - **Business case:** [docs/finance_next/BUSINESS_CASE.md](docs/finance_next/BUSINESS_CASE.md) · **Technical documentation:** [docs/finance_next/TECHNICAL.md](docs/finance_next/TECHNICAL.md)
 > - **Simulated in this prototype:** Aadhaar eKYC, DigiLocker, OTP, liveness, Udyam lookup and the bureau check. **Live:** LLM business profiling, voice, consent gating, AES-256-GCM vault, econometrics + glass-box EBM scoring, integrity gates, fairness monitor, officer sign-off.
+> - **In development:** a what-if coach that shows a rejected or referred borrower the exact steps, with points, to reach the next band (e.g. "pay your next 3 recharges on time → +N points"). Exact because the glass-box model is purely additive; every path is re-checked against the safety gates. Design: [technical doc §5.6](docs/finance_next/TECHNICAL.md#56-what-if-coach-in-development).
 
 Privacy-preserving alternate credit scoring system for thin-file borrowers in India. Ingests alternative data (telecom, e-commerce, geolocation, cashflow, psychometric survey), encrypts it at rest, extracts ML features, and produces a **300–900 credit score** with EBM-native explainability, adverse-action reason codes, five-facet sub-scores, risk-based lending terms, and portfolio fairness monitoring.
 

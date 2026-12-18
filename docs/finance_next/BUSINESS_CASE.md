@@ -23,6 +23,7 @@ A credit **decisioning service** for thin-file applicants, delivered as:
 What the lender gets per application:
 - a 300–900 score, probability of default, decision (approve / review / reject)
 - plain-language reasons + improvement tips, in EN/HI/BN
+- *(in development)* a what-if coach: the exact steps, with points, that would move a rejected or referred borrower to the next band
 - a loan offer the borrower can actually afford (or a counter-offer)
 - an audit record a regulator can replay step by step
 
@@ -83,6 +84,7 @@ Plus value not counted above:
 - **new revenue**: thin-file borrowers who would have been rejected outright now get a fair decision
 - **fewer bad auto-approvals**: 5 safety gates send doubtful cases to a human instead of lending silently
 - **lower compliance cost**: reasons, fairness checks and signed notices are produced automatically
+- **a pipeline of future borrowers** *(what-if coach, in development)*: a rejected applicant leaves with a concrete plan instead of a dead end, so the lender keeps them and can re-assess when the data shows the change
 
 ## 7. Why us (positioning)
 
@@ -92,6 +94,7 @@ Plus value not counted above:
 | English-only forms | Hindi and Bengali, with voice in and out |
 | missing data treated as bad | missing data treated as typical for the borrower's group |
 | always gives an answer | abstains and routes to a human when unsure |
+| "rejected" is the end of the conversation | an exact path to approval, step by step *(in development)* |
 | consent as one checkbox | per-source consent; revoking removes the data from the score |
 
 ## 8. Go-to-market
